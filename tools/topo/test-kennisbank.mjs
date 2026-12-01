@@ -390,6 +390,7 @@ var PBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/parken
 var WBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/water-be.js")).href);
 var SBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/streken-be.js")).href);
 var GEU = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/grens-europa.js")).href);
+var WDL = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/werelddelen.js")).href);
 // T5c-3: de gemeenschappen van Belgie (nb22)
 var GBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/gemeenschappen-be.js")).href);
 function basis62() { return { oud: kopie(L.LANDEN).concat(kopie(S.STEDEN)), nieuw: kopie(P62.PROVINCIES).concat(kopie(G62.GEWESTEN), kopie(B62.STEDEN_BE), kopie(W62.WATER_NLBE), kopie(E62.EILANDEN_NL), kopie(T5B.TAALGEBIEDEN), kopie(GG.GEMEENTEN_NL), kopie(STR.STREKEN_NL), kopie(GB.GRENSGEBIEDEN), kopie(KN.KONINKRIJK), kopie(WNL.WATER_NL), kopie(PNL.PARKEN_NL), kopie(KNL.KANALEN_NL), kopie(PBE.PARKEN_BE), kopie(WBE.WATER_BE), kopie(SBE.STREKEN_BE), kopie(GBE.GEMEENSCHAPPEN_BE)), rel: kopie(H62.HOOFDSTEDEN_NLBE).concat(kopie(GGR.GRENSGEMEENTEN_NL)), register: kopie(REGISTER), relaties: undefined, inverseFn: undefined }; }
@@ -559,8 +560,8 @@ if (uit62.fouten.length || gemist62.length) process.exit(1);
 var KD = { fouten: [], n: 0 };
 function eisKD(ok, tekst) { KD.n++; if (!ok) KD.fouten.push(tekst); }
 var KB63 = {};
-[L.LANDEN, S.STEDEN, P62.PROVINCIES, G62.GEWESTEN, B62.STEDEN_BE, W62.WATER_NLBE, E62.EILANDEN_NL, T5B.TAALGEBIEDEN, GG.GEMEENTEN_NL, STR.STREKEN_NL, GB.GRENSGEBIEDEN, KN.KONINKRIJK, WNL.WATER_NL, PNL.PARKEN_NL, KNL.KANALEN_NL, PBE.PARKEN_BE, WBE.WATER_BE, SBE.STREKEN_BE, GEU.GRENS_EUROPA].forEach(function(lijst) { lijst.forEach(function(it) { KB63[it.id] = it; }); });
-var SOORT63 = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied" , "hyb-lijn": "kaartlijn", "ne-zee": "zee" };
+[L.LANDEN, S.STEDEN, P62.PROVINCIES, G62.GEWESTEN, B62.STEDEN_BE, W62.WATER_NLBE, E62.EILANDEN_NL, T5B.TAALGEBIEDEN, GG.GEMEENTEN_NL, STR.STREKEN_NL, GB.GRENSGEBIEDEN, KN.KONINKRIJK, WNL.WATER_NL, PNL.PARKEN_NL, KNL.KANALEN_NL, PBE.PARKEN_BE, WBE.WATER_BE, SBE.STREKEN_BE, GEU.GRENS_EUROPA, WDL.WERELDDELEN].forEach(function(lijst) { lijst.forEach(function(it) { KB63[it.id] = it; }); });
+var SOORT63 = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied" , "hyb-lijn": "kaartlijn", "ne-zee": "zee", "ne-werelddeel": "werelddeel" };
 var VERWACHT63 = {
   nlbe: {
     "provincies-nl": P62.PROVINCIES.filter(function(p) { return p.feiten.land.waarde === "NLD"; }).map(function(p) { return p.id; }),
@@ -584,6 +585,7 @@ var VERWACHT63 = {
     "parken": PNL.PARKEN_NL.map(function(p) { return p.id; }).concat(PNL.PARKEN_ALS_STREEK.map(function(p) { return p.item; })),
     "waddeneilanden": E62.EILANDEN_NL.filter(function(e) { return e.soort === "eiland"; }).map(function(e) { return e.id; })
   },
+  wereld: { "werelddelen": WDL.WERELDDELEN.map(function(w) { return w.id; }) },
   koninkrijk: { "koninkrijk": KN.KONINKRIJK.filter(function(g) { return g.id !== "gebied-koninkrijk"; }).map(function(g) { return g.id; }) }
 };
 // T5c: de delen van een kaart (kaarten/<id>-basis.js en -<deel>.js) komen byte-gelijk uit de volledige kaart (test-kaartdelen.mjs)

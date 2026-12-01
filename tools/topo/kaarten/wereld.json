@@ -1,0 +1,43 @@
+{
+  "id": "wereld",
+  "toelichting": "Kleine wereldkaart (plan E1, E1-e): de zeven werelddelen (keuze Dick 01-12-2026) als vlak, voor de vraag van eu01 Welk werelddeel is oranje. Europa en Azie volgens de grens van besluit E1-b (zoals eu11). Bron: Natural Earth ne_50m_admin_0_map_units (maak-werelddelen.mjs). Projectie Equal Earth (vlaktrouw, de hele wereld). Eenheden in de open oceaan zonder werelddeel (Franse Zuidelijke Gebieden, Heard) staan niet op de kaart. Geen landen, namen of tekst.",
+  "neLanden": "ne_50m_admin_0_map_units.geojson",
+  "projectie": {
+    "naam": "equalEarth",
+    "rotate": [
+      0,
+      0
+    ]
+  },
+  "lon": [
+    -180,
+    180
+  ],
+  "lat": [
+    -90,
+    90
+  ],
+  "doek": null,
+  "tolerantiePx": 0.5,
+  "afronding": 0.1,
+  "conventies": {},
+  "achtergrond": [],
+  "lagen": [
+    {
+      "id": "werelddelen",
+      "soort": "vlak",
+      "bron": "ne-werelddeel",
+      "items": [
+        "werelddeel-europa",
+        "werelddeel-azie",
+        "werelddeel-afrika",
+        "werelddeel-noord-amerika",
+        "werelddeel-zuid-amerika",
+        "werelddeel-oceanie",
+        "werelddeel-antarctica"
+      ]
+    }
+  ],
+  "afwijkingen": [],
+  "toelichtingTolerantie": "0,5 px bij x1: een kleine overzichtskaart van de hele wereld; de werelddelen zijn grote vlakken"
+}

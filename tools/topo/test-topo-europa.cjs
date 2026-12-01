@@ -4,6 +4,7 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/topo/test-topo-europa.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - het modusscherm Europa: elf vaardigheden (eu01 tot en met eu11); het laadt de kaart Europa en niet die van Nederland en Belgie;
+//   - eu01: 19 vragen, waaronder Welk werelddeel is oranje (de kleine wereldkaart, E1-3);
 //   - per vaardigheid (los oefenen, 390 x 844): 12 vragen, elk goed beantwoord (aanwijzen, ook een lijn; kiezen); na elk antwoord "Goed zo";
 //     het beginbeeld van een aanwijsvraag toont de hele vraagset; bij West-Europa en de kleine staten ingezoomd (groter dan x1);
 //   - op 320 x 568: de kleine staten, 7 vragen goed, en de knop "Dit is mijn antwoord" in beeld;
@@ -35,7 +36,7 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
     await p.addInitScript(function() { window.__TOPO_TEST = true; });
     p.on("pageerror", function(e) { paginaFouten.push(e.message); });
     p.kaarten = [];
-    p.on("request", function(r) { var m = /\/assets\/(europa|nlbe-[a-z]+|koninkrijk)-/.exec(r.url()); if (m && p.kaarten.indexOf(m[1]) < 0) p.kaarten.push(m[1]); });
+    p.on("request", function(r) { var m = /\/assets\/(europa|wereld|nlbe-[a-z]+|koninkrijk)-/.exec(r.url()); if (m && p.kaarten.indexOf(m[1]) < 0) p.kaarten.push(m[1]); });
     return p;
   }
   async function modus(p) {
@@ -61,7 +62,7 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
       await p.getByText("Dit is mijn antwoord").click();
     } else {
       var antwoord;
-      if (/^Welk (land|stuk van de grens van Europa) is oranje\?$/.test(t)) antwoord = await p.evaluate(function() { var h = window.__TOPO_APP; return h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0].naam; });
+      if (/^Welk (land|werelddeel|stuk van de grens van Europa) is oranje\?$/.test(t)) antwoord = await p.evaluate(function() { var h = window.__TOPO_APP; return h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0].naam; });
       else if (/^Wat is de hoofdstad van (.+)\?$/.test(t)) antwoord = hoofdstadVan[/^Wat is de hoofdstad van (.+)\?$/.exec(t)[1]];
       else if (/^Van welk land is (.+) de hoofdstad\?$/.test(t)) antwoord = landVan[/^Van welk land is (.+) de hoofdstad\?$/.exec(t)[1]];
       else if (/^Waar ligt (.+)\?$/.test(t)) antwoord = ligging[/^Waar ligt (.+)\?$/.exec(t)[1]];
@@ -81,7 +82,7 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
   eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de elf vaardigheden");
-  eis(m.kaarten.indexOf("europa") >= 0 && m.kaarten.every(function(k) { return k === "europa"; }), "modusscherm: alleen de kaart Europa geladen (" + m.kaarten.join(", ") + ")");
+  eis(m.kaarten.indexOf("europa") >= 0 && m.kaarten.every(function(k) { return k === "europa" || k === "wereld"; }), "modusscherm: alleen de kaarten Europa en wereld geladen, niet die van Nederland en Belgie (" + m.kaarten.join(", ") + ")");
   if (MAP) await m.screenshot({ path: MAP + "/eu-modus.png" });
   await m.close();
 
@@ -92,14 +93,17 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
     await p.getByText(naam, { exact: true }).first().click(); await p.waitForTimeout(2000);
     eis(!(await p.locator("[role=region][aria-label=Kladblok]").count()), naam + ": geen kladblok");
     var goed = 0, buiten = [], zooms = [], mis = [];
-    var aantal = naam === "De kleine staten" ? 7 : 12;
+    // eu01: alle 19 combinaties (de werelddeelvraag en de grens; E1-3)
+    var aantal = naam === "De kleine staten" ? 7 : naam === "De grens van Europa" ? 19 : 12, werelddeel = 0;
     for (var i = 0; i < aantal; i++) {
+      if (/^Welk werelddeel is oranje\?$/.test(await vraagTekst(p))) { werelddeel++; if (MAP && werelddeel === 1) await p.screenshot({ path: MAP + "/eu-werelddeel.png" }); }
       var r = await beantwoord(p);
       if (r.goed) goed++; else mis.push(r.tekst + " (" + (r.antwoord || "") + ")");
       if (r.kaart) { zooms.push(r.zoom); if (!r.inBeeld) buiten.push(r.tekst); }
       if (MAP && i === 0) await p.screenshot({ path: MAP + "/eu-" + (vi + 1) + ".png" });
     }
     eis(goed === aantal, naam + ": " + aantal + " vragen goed (" + goed + "; " + mis.join(" | ") + ")");
+    if (naam === "De grens van Europa") eis(werelddeel > 0, naam + ": de vraag Welk werelddeel is oranje komt voor (" + werelddeel + " keer)");
     if (zooms.length) eis(buiten.length === 0, naam + ": het beginbeeld toont de hele vraagset (" + buiten.join(" | ") + "; zoom: " + zooms.join(", ") + ")");
     if (naam === "Landen van West-Europa" || naam === "De kleine staten") eis(zooms.some(function(z) { return z !== "Kaart, zoom 1"; }), naam + ": aanwijzen begint ingezoomd (" + zooms.join(", ") + ")");
     await p.close();

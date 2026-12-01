@@ -12,6 +12,8 @@ var KAARTBESTAND = {
   koninkrijk: function() { return import("./kaarten/koninkrijk.js"); },
   // E1 (plan E1 par. 6): de kaart van de modus Europa, in een keer (nog geen delen)
   europa: function() { return import("./kaarten/europa.js"); },
+  // E1-3 (plan E1, E1-e): de kleine wereldkaart met de zeven werelddelen (eu01)
+  wereld: function() { return import("./kaarten/wereld.js"); },
 };
 var DEELBESTAND = {
   "nlbe/water": function() { return import("./kaarten/nlbe-water.js"); },

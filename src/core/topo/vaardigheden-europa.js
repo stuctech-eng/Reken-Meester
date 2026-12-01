@@ -11,7 +11,7 @@
 import { createSkills } from "../skills/flow.js";
 import { topo } from "./laden.js";
 
-export var TOPO_EUROPA_KAARTEN = ["europa"];
+export var TOPO_EUROPA_KAARTEN = ["europa", "wereld"];
 
 var K = "europa", L = "landen";
 export var REGIO = {
@@ -43,6 +43,8 @@ function landVan(landen) {
 // eu01: de zes stukken van de grens van Europa en Azie (besluit E1-b), in drie lagen van de kaart europa
 var GRENS = ["grens-oeralgebergte", "rivier-oeral", "zee-kaspische-zee", "grens-kaukasus", "zee-zwarte-zee", "zeestraat-bosporus-dardanellen"];
 function benoemGrens(laag) { return { sjabloon: "benoem", kaart: K, laag: laag, prefix: "", vraag: "Welk stuk van de grens van Europa is oranje?", typen: false, zonder: [], keuzeIds: GRENS.slice() }; }
+// eu01 (E1-e): de zeven werelddelen op de kleine wereldkaart (keuze Dick 01-12-2026); Europa en Azie volgens E1-b
+var WERELDDEEL = { sjabloon: "benoem", kaart: "wereld", laag: "werelddelen", prefix: "", vraag: "Welk werelddeel is oranje?", typen: false, zonder: [] };
 // aanwijzen vanaf de hele kaart (vrijeStart): een beginbeeld rond het gevraagde stuk zou het antwoord verraden
 function wijsGrens(laag, ids, soortwoord) { return { sjabloon: "wijs-aan", kaart: K, laag: laag, prefix: "", soortwoord: soortwoord, zonder: [], ids: ids, vrijeStart: true }; }
 
@@ -54,8 +56,8 @@ function ligging(ids) {
 }
 
 var DEFS = [
-  { id: "eu01", label: "De grens van Europa", desc: "De zes stukken van de grens tussen Europa en Azië benoemen en aanwijzen", minCorrect: 12, onderdelen: [
-    benoemGrens("grens-lijnen"), benoemGrens("grens-rivier"), benoemGrens("grens-zeeen"),
+  { id: "eu01", label: "De grens van Europa", desc: "Europa tussen de werelddelen, en de zes stukken van de grens tussen Europa en Azië benoemen en aanwijzen", minCorrect: 19, onderdelen: [
+    WERELDDEEL, benoemGrens("grens-lijnen"), benoemGrens("grens-rivier"), benoemGrens("grens-zeeen"),
     wijsGrens("grens-lijnen", ["grens-oeralgebergte"], "de grens over het"), wijsGrens("grens-lijnen", ["grens-kaukasus"], "de grens over de"),
     wijsGrens("grens-rivier", ["rivier-oeral"], "de rivier de"), wijsGrens("grens-zeeen", ["zee-kaspische-zee", "zee-zwarte-zee", "zeestraat-bosporus-dardanellen"], "de") ] },
   { id: "eu02", label: "Landen van West-Europa", desc: "Zes landen van West-Europa benoemen en aanwijzen", minCorrect: 12, onderdelen: [
@@ -84,7 +86,7 @@ var HULP = {
   eu01: {
     strategy: "Van noord naar zuid",
     tip: "Volg de grens van boven naar beneden: het Oeralgebergte, de rivier de Oeral, de Kaspische Zee, de Kaukasus, de Zwarte Zee en dan de Bosporus en de Dardanellen bij Istanbul.",
-    uitleg: "Europa en Azië liggen op hetzelfde stuk land. Daarom is afgesproken waar de grens ligt: over de top van het Oeralgebergte en de Kaukasus (waar het water naar twee kanten wegstroomt), langs de rivier de Oeral en door de zeeën ertussen. Tussen de Bosporus en de Dardanellen ligt de Zee van Marmara.",
+    uitleg: "Er zijn zeven werelddelen: Europa, Azië, Afrika, Noord-Amerika, Zuid-Amerika, Oceanië en Antarctica. Europa en Azië liggen op hetzelfde stuk land. Daarom is afgesproken waar de grens ligt: over de top van het Oeralgebergte en de Kaukasus (waar het water naar twee kanten wegstroomt), langs de rivier de Oeral en door de zeeën ertussen. Tussen de Bosporus en de Dardanellen ligt de Zee van Marmara.",
     voorbeeld: "Welk stuk van de grens is oranje? Een lange lijn van noord naar zuid, ver in Rusland: dat is de grens over het Oeralgebergte.",
   },
   eu02: {

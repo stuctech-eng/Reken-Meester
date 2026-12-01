@@ -14,7 +14,11 @@
 // - mutanten: een verkeerde regio en een hoofdstad in het verkeerde land worden gevangen;
 // - eu11: de ligging (geheel of deels in Europa) is de verwachte tabel van plan E1 par. 2.2; de andere 43 landen geheel in Europa;
 //   geen twijfel; byte-gelijk opnieuw te maken (met beide mappen); de punten op zee van het vlak Azie liggen op zee (in geen land);
-//   een mutant (Georgie geheel in Azie) wordt gevangen.
+//   een mutant (Georgie geheel in Azie) wordt gevangen;
+// - E1-3: de kleine wereldkaart met de zeven werelddelen (keuze Dick 01-12-2026), in de volgorde van maak-werelddelen.mjs; met
+//   beide mappen: byte-gelijk opnieuw te maken, en bekende plaatsen in het goede werelddeel (Turkije aan beide kanten, Moskou,
+//   Jekaterinenburg, Nicosia, de Azoren, Groenland, Tsjoekotka ten oosten van 180 graden); een mutant (Turkije geheel in Azie)
+//   wordt gevangen.
 
 import fs from "fs";
 import os from "os";
@@ -97,6 +101,11 @@ var GR = (await laad("src/core/topo/items/grens-europa.js")).GRENS_EUROPA;
 var opKaart = []; ["grens-zeeen", "grens-rivier", "grens-lijnen"].forEach(function(l) { opKaart = opKaart.concat(D.laag("europa", l).items.map(function(x) { return x.id; })); });
 eis(GR.length === 6 && GR.every(function(g, i) { return g.feiten.grensEuropa.waarde === i + 1 && opKaart.indexOf(g.id) >= 0; }) && opKaart.length === 6, "eu01: zes stukken van de grens, alle op de kaart");
 
+// E1-3: de werelddelen op de kleine wereldkaart
+var WD = (await laad("src/core/topo/items/werelddelen.js")).WERELDDELEN;
+var wdKaart = D.laag("wereld", "werelddelen").items.map(function(x) { return x.id; });
+eis(WD.length === 7 && wdKaart.join() === WD.map(function(w) { return w.id; }).join() && WD.map(function(w) { return w.naam.waarde; }).join() === "Europa,Azië,Afrika,Noord-Amerika,Zuid-Amerika,Oceanië,Antarctica", "eu01: de zeven werelddelen op de kaart wereld, met hun namen");
+
 // eu11
 var LG = await laad("src/core/topo/afgeleid/europa-ligging.js");
 var VERWACHT = { RUS: "deels", KAZ: "deels", TUR: "deels", GEO: "deels", AZE: "deels", ARM: "azie", CYP: "azie" };
@@ -119,6 +128,17 @@ if (NE && HYB) {
   eis(opLand.length === 0, "de punten op zee van het vlak Azie liggen in geen land (" + opLand.join("; ") + ")");
   var MG = await import(pathToFileURL(path.join(HIER, "maak-grens-europa.mjs")).href);
   eis(Buffer.from(MG.tekst(MG.bouw(NE))).equals(fs.readFileSync(path.join(ROOT, "src/core/topo/items/grens-europa.js"))), "byte-gelijk: items/grens-europa.js");
+  // E1-3: de werelddelen
+  var MW = await import(pathToFileURL(path.join(HIER, "maak-werelddelen.mjs")).href);
+  eis(Buffer.from(MW.tekst(MW.bouw(NE))).equals(fs.readFileSync(path.join(ROOT, "src/core/topo/items/werelddelen.js"))), "byte-gelijk: items/werelddelen.js");
+  var eenheden = JSON.parse(fs.readFileSync(path.join(NE, MW.EENHEDEN), "utf8")).features, azie = ML.grens(NE, HYB).azie;
+  var PLAATSEN = { "Edirne (Turkije, Europees deel)": [[26.56, 41.68], "Europe"], "Bursa (Turkije, Aziatisch deel)": [[29.06, 40.19], "Asia"], Moskou: [[37.62, 55.75], "Europe"], Jekaterinenburg: [[60.6, 56.84], "Asia"], Ankara: [[32.85, 39.93], "Asia"], Nicosia: [[33.36, 35.17], "Asia"], Tbilisi: [[44.79, 41.72], "Asia"], Reykjavik: [[-21.9, 64.14], "Europe"], Azoren: [[-25.67, 37.76], "Europe"], Kangerlussuaq: [[-50.7, 67.0], "North America"], Bogota: [[-74.07, 4.71], "South America"], Caïro: [[31.24, 30.04], "Africa"], Sydney: [[151.2, -33.87], "Oceania"], Jakarta: [[106.85, -6.2], "Asia"], "Tsjoekotka (oost van 180)": [[-174.5, 66.0], "Asia"], "Koningin Maudland": [[0, -80], "Antarctica"] };
+  function deelVanPunt(V2, p) { return Object.keys(V2).filter(function(k) { return MK2.binnenLand(p, { type: "MultiPolygon", coordinates: V2[k] }); }); }
+  var WV = MW.vlakken(eenheden, azie, LG.LIGGING_EUROPA), misPl = [];
+  Object.keys(PLAATSEN).forEach(function(k) { var d = deelVanPunt(WV, PLAATSEN[k][0]); if (d.join() !== PLAATSEN[k][1]) misPl.push(k + ": " + (d.join("+") || "geen")); });
+  eis(misPl.length === 0, "werelddelen: bekende plaatsen in het goede werelddeel (" + misPl.join("; ") + ")");
+  var lm2 = JSON.parse(JSON.stringify(LG.LIGGING_EUROPA)); lm2.filter(function(x) { return x.id === "TUR"; })[0].waarde = "azie";
+  eis(deelVanPunt(MW.vlakken(eenheden, azie, lm2), PLAATSEN["Edirne (Turkije, Europees deel)"][0]).join() === "Asia", "mutant: Turkije geheel in Azie wordt gevangen (Edirne)");
 }
 
 console.log("test-topo-europa: " + (fouten.length ? "FOUT" : "GOED") + ": " + (n - fouten.length) + " controles geslaagd, " + fouten.length + " mislukt");

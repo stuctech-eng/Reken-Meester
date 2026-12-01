@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from "url";
 import proj4 from "proj4";
 import { pakIn } from "./bogen.mjs";
 import ClipperLib from "clipper-lib";
-import { geoPath, geoTransverseMercator, geoAzimuthalEqualArea } from "d3-geo";
+import { geoPath, geoTransverseMercator, geoAzimuthalEqualArea, geoEqualEarth } from "d3-geo";
 import { topology } from "topojson-server";
 import { presimplify, simplify } from "topojson-simplify";
 import { feature, merge } from "topojson-client";
@@ -40,6 +40,8 @@ import { shaComponent } from "./maak-eilanden-nl.mjs";
 import { openKrw, openTop10, GEOM_PER_SOORT, krwVorm } from "./maak-water-nl.mjs";
 import { openNwb } from "./maak-kanalen-nl.mjs";
 import { grens as grensEuropa } from "./maak-europa-ligging.mjs";
+import { vlakken as werelddeelVlakken, EENHEDEN as WERELD_EENHEDEN } from "./maak-werelddelen.mjs";
+import { LIGGING_EUROPA } from "../../src/core/topo/afgeleid/europa-ligging.js";
 import { openSpw } from "./maak-parken-be.mjs";
 import { openLbs } from "./maak-streken-be.mjs";
 import { KAARTDELEN } from "../../src/core/topo/kaartdelen.js";
@@ -52,19 +54,19 @@ var NEB = BRONNEN.naturalEarth.bestanden;
 export var BREEDTE = 1000;
 export var WEERGAVE = 428 - 2 * 16;
 export var EENHEID_PX = WEERGAVE / BREEDTE;
-export var KAARTIDS = ["nlbe", "europa", "koninkrijk"];
+export var KAARTIDS = ["nlbe", "europa", "koninkrijk", "wereld"];
 export var GRENS_MIN_STUK_PX2 = 0.01, GRENS_ZONE_PX = 2, GRENS_EIS_PX = 0.5, GRENS_MEETFOUT_PX = 0.05, GRENS_STAP_PX = 0.1, ZOOM_GRENS = 8;
-export var SOORT_PER_BRON = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied", "hyb-lijn": "kaartlijn", "ne-zee": "zee" };
+export var SOORT_PER_BRON = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied", "hyb-lijn": "kaartlijn", "ne-zee": "zee", "ne-werelddeel": "werelddeel" };
 // T5b-2 (plan par. 3.3): een park dat al een streek is, staat als die streek in de laag van de parken (een item, twee rollen)
 export function soortPastInLaag(bron, it) { return it.soort === SOORT_PER_BRON[bron] || (bron === "rvo-park" && it.soort === "streek" && !!it.feiten.nationaalPark) || (bron === "ne-zee" && it.soort === "zeestraat"); }
-export var GZIP_DOEL = { nlbe: 40 * 1024, europa: 120 * 1024, koninkrijk: 40 * 1024 };
+export var GZIP_DOEL = { nlbe: 40 * 1024, europa: 120 * 1024, koninkrijk: 40 * 1024, wereld: 64 * 1024 };
 
 function fout(t) { throw new Error(t); }
 function sha(b) { return crypto.createHash("sha256").update(b).digest("hex"); }
 
 // ---- de kennisbank (alleen lezen) ----
 async function kennisbank() {
-  var bestanden = ["items/landen.js", "items/steden-nl.js", "items/provincies.js", "items/gewesten.js", "items/steden-be.js", "items/water-nlbe.js", "items/eilanden-nl.js", "items/taalgebieden.js", "items/gemeenten-nl.js", "items/streken-nl.js", "items/grensgebieden.js", "items/koninkrijk.js", "items/water-nl.js", "items/parken-nl.js", "items/kanalen-nl.js", "items/parken-be.js", "items/water-be.js", "items/streken-be.js", "items/grens-europa.js"];
+  var bestanden = ["items/landen.js", "items/steden-nl.js", "items/provincies.js", "items/gewesten.js", "items/steden-be.js", "items/water-nlbe.js", "items/eilanden-nl.js", "items/taalgebieden.js", "items/gemeenten-nl.js", "items/streken-nl.js", "items/grensgebieden.js", "items/koninkrijk.js", "items/water-nl.js", "items/parken-nl.js", "items/kanalen-nl.js", "items/parken-be.js", "items/water-be.js", "items/streken-be.js", "items/grens-europa.js", "items/werelddelen.js"];
   var perId = {};
   for (var i = 0; i < bestanden.length; i++) {
     var m = await import(pathToFileURL(path.join(ROOT, "src/core/topo", bestanden[i])).href);
@@ -192,6 +194,7 @@ function maakPr(cfg) {
   var p = cfg.projectie;
   if (p.naam === "transverseMercator") return geoTransverseMercator().rotate(p.rotate);
   if (p.naam === "azimuthalEqualArea") return geoAzimuthalEqualArea().rotate(p.rotate);
+  if (p.naam === "equalEarth") return geoEqualEarth().rotate(p.rotate || [0, 0]);
   return fout("onbekende projectie: " + p.naam);
 }
 function multi(delen) { return { type: "MultiPolygon", coordinates: delen }; }
@@ -463,6 +466,13 @@ export async function maakKaart(cfg, KB, B, gedeeld) {
       gebruik("NE", mz.sha);
       var dz = []; gz2.waarden.forEach(function(w) { var f = mz.fs.filter(function(x) { return x.properties.ne_id === w; }); if (f.length !== 1) fout("NE: geen zee " + w); var g3 = f[0].geometry; dz = dz.concat(g3.type === "Polygon" ? [g3.coordinates] : g3.coordinates); });
       return d3Wind(dz);
+    }
+    // E1-3 (plan E1, E1-e): een werelddeel = de eenheden van ne_50m_admin_0_map_units met dat werelddeel, Europa en Azie volgens E1-b
+    if (bron === "ne-werelddeel") {
+      var wv = gedeeld.werelddelen(), gw = it.geometrie.bron;
+      if (!soortPastInLaag(bron, it) || gw.bronId !== "NE" || gw.bestand !== WERELD_EENHEDEN || gw.sha256 !== wv.sha || gw.sleutel !== "CONTINENT" || !wv.per[gw.waarde]) fout("GEOREF van " + id + " past niet bij ne-werelddeel");
+      gebruik("NE", wv.sha); gebruik("HYB", wv.hyb.sha.shp); gebruik("HYB", wv.hyb.sha.dbf); gebruik("NE", wv.hyb.sha.rivieren);
+      return wv.per[gw.waarde];
     }
     if (bron === "noordzee") { var mar = B.ne("ne_10m_geography_marine_polys.geojson"); gebruik("NE", mar.sha); return d3Wind(noordzeeVlak(mar.buf, B.ne("ne_10m_admin_0_map_units.geojson").buf, KB["zee-noordzee"].geometrie.bron.waarde).vlak); }
     return fout("onbekende bron: " + bron);
@@ -740,8 +750,8 @@ export function tekst(res, afronding) {
 var GEDEELD = null;
 export async function maakGedeeld(paden) {
   if (GEDEELD && GEDEELD.sleutel === JSON.stringify(paden)) return GEDEELD;
-  var KB = await kennisbank(), B = bronnen(paden), c = await leesCbs(paden), s = null, rv = paden.rvo ? await leesRvo(paden) : null, kw = null, tw = null, nb = null, sw = null, lb = paden.lbs ? await openLbs(paden.lbs) : null, hb = null;
-  var gedeeld = { cbs: function() { return c; }, stb: function() { if (!s) s = leesStatbel(paden); return s; }, rvo: function() { return rv || fout("geen natpark.gpkg opgegeven (zevende argument)"); }, krw: function() { if (!kw) kw = openKrw(paden.krw || fout("geen KRW-GML opgegeven (achtste argument)")); return kw; }, top10: function() { if (!tw) tw = openTop10(paden.top10 || fout("geen TOP10NL-bundel opgegeven (negende argument)")); return tw; }, nwb: function() { if (!nb) nb = openNwb(paden.nwb || fout("geen NWB-bundel opgegeven (tiende argument)")); return nb; }, spw: function() { if (!sw) sw = openSpw(paden.spw || fout("geen SPW-bundel opgegeven (elfde argument)")); return sw; }, lbs: function() { return lb || fout("geen Lbstrbel.gpkg opgegeven (twaalfde argument)"); }, hyb: function() { if (!hb) hb = grensEuropa(paden.ne, paden.hyb || fout("geen map met HydroBASINS opgegeven (dertiende argument)")); return hb; } };
+  var KB = await kennisbank(), B = bronnen(paden), c = await leesCbs(paden), s = null, rv = paden.rvo ? await leesRvo(paden) : null, kw = null, tw = null, nb = null, sw = null, lb = paden.lbs ? await openLbs(paden.lbs) : null, hb = null, wd = null;
+  var gedeeld = { cbs: function() { return c; }, stb: function() { if (!s) s = leesStatbel(paden); return s; }, rvo: function() { return rv || fout("geen natpark.gpkg opgegeven (zevende argument)"); }, krw: function() { if (!kw) kw = openKrw(paden.krw || fout("geen KRW-GML opgegeven (achtste argument)")); return kw; }, top10: function() { if (!tw) tw = openTop10(paden.top10 || fout("geen TOP10NL-bundel opgegeven (negende argument)")); return tw; }, nwb: function() { if (!nb) nb = openNwb(paden.nwb || fout("geen NWB-bundel opgegeven (tiende argument)")); return nb; }, spw: function() { if (!sw) sw = openSpw(paden.spw || fout("geen SPW-bundel opgegeven (elfde argument)")); return sw; }, lbs: function() { return lb || fout("geen Lbstrbel.gpkg opgegeven (twaalfde argument)"); }, hyb: function() { if (!hb) hb = grensEuropa(paden.ne, paden.hyb || fout("geen map met HydroBASINS opgegeven (dertiende argument)")); return hb; }, werelddelen: function() { if (!wd) { var e = B.ne(WERELD_EENHEDEN), h = gedeeld.hyb(); wd = { sha: e.sha, hyb: h, per: werelddeelVlakken(e.fs, h.azie, LIGGING_EUROPA) }; } return wd; } };
   GEDEELD = { sleutel: JSON.stringify(paden), KB: KB, B: B, gedeeld: gedeeld };
   return GEDEELD;
 }
