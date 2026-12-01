@@ -25,6 +25,7 @@ import { PARKEN_BE } from "./items/parken-be.js";
 import { WATER_BE } from "./items/water-be.js";
 import { STREKEN_BE } from "./items/streken-be.js";
 import { GEMEENSCHAPPEN_BE } from "./items/gemeenschappen-be.js";
+import { STEDEN_EUROPA } from "./items/hoofdsteden-europa.js";
 import { pakUit, pakDeelUit } from "./kaart/bogen.js";
 import { maakDoelen } from "./kaart/tikregel.js";
 import { ringDelen } from "./kaart/beeld.js";
@@ -49,7 +50,7 @@ import { allesMinstensInOntwikkeling, telling } from "./beheersing.js";
 import { deckPick } from "../skills/flow.js";
 
 var KB = {};
-[LANDEN, STEDEN, PROVINCIES, GEWESTEN, STEDEN_BE, WATER_NLBE, EILANDEN_NL, TAALGEBIEDEN, GEMEENTEN_NL, STREKEN_NL, GRENSGEBIEDEN, KONINKRIJK, WATER_NL, PARKEN_NL, KANALEN_NL, PARKEN_BE, WATER_BE, STREKEN_BE, GEMEENSCHAPPEN_BE].forEach(function(lijst) {
+[LANDEN, STEDEN, PROVINCIES, GEWESTEN, STEDEN_BE, WATER_NLBE, EILANDEN_NL, TAALGEBIEDEN, GEMEENTEN_NL, STREKEN_NL, GRENSGEBIEDEN, KONINKRIJK, WATER_NL, PARKEN_NL, KANALEN_NL, PARKEN_BE, WATER_BE, STREKEN_BE, GEMEENSCHAPPEN_BE, STEDEN_EUROPA].forEach(function(lijst) {
   lijst.forEach(function(it) { if (it && it.id && it.naam) KB[it.id] = it; });
 });
 
@@ -58,7 +59,8 @@ export function item(id) { return KB[id] || null; }
 // De voorkeursnaam en de goedgekeurde varianten (voor typen, plan T3 par. 3.3)
 export function namenVan(id) {
   var it = KB[id];
-  return [naamVan(id)].concat(((it && it.naam && it.naam.varianten) || []).map(function(v) { return typeof v === "string" ? v : v.waarde; }));
+  // een variant is een tekst, of een object met waarde (steden) of naam (landen, de Taalunie: { naam, gebied })
+  return [naamVan(id)].concat(((it && it.naam && it.naam.varianten) || []).map(function(v) { return typeof v === "string" ? v : (v.waarde || v.naam); }));
 }
 
 // Kennisbank-items van een soort, eventueel met een voorvoegsel van de id (voor de foute keuzes van S3)

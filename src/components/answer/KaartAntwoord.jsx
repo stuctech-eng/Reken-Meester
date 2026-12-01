@@ -84,6 +84,13 @@ export default function KaartAntwoord(props) {
     // Beginbeeld (bij elke vraag hetzelfde voor een vaardigheid): het midden van de omhullende van de vraagset (spec.focus), anders
     // het midden van de kaart. Zo staat bij "Provincies aanwijzen" heel Nederland in beeld, ook als de kaart niet helemaal past
     if (!S.begonnen && breedte() > 0) {
+      // Met spec.inzoomen (E1, Europa): de grootste zoomstap waarin de hele vraagset (de focus, met 5 % ruimte) past; bij elke vraag van
+      // het onderdeel dezelfde, dus geen hint. Zonder: x1, zoals altijd.
+      if (spec.inzoomen && spec.focus) {
+        var fz = spec.focus;
+        ZOOMSTAPPEN.forEach(function(z) { var wz = venster(K, z, 0, 0, breedte(), S.maxH); if ((fz[2] - fz[0]) <= wz.w * 0.95 && (fz[3] - fz[1]) <= wz.h * 0.95) S.zoom = z; });
+        if (S.zoom !== 1) setZoomNu(S.zoom);
+      }
       var w0 = v(), f = spec.focus;
       var cx = f ? (f[0] + f[2]) / 2 : K.breedte / 2, cy = f ? (f[1] + f[3]) / 2 : K.hoogte / 2;
       S.ox = cx - w0.w / 2; S.oy = cy - w0.h / 2; S.begonnen = true;

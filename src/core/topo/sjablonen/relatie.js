@@ -6,6 +6,8 @@
 //   gevraagd  "van": de vraag noemt het doel en vraagt de bron ("Wat is de hoofdstad van de provincie Overijssel?");
 //             "naar": de vraag noemt de bron en vraagt het doel ("Van welke provincie is Zwolle de hoofdstad?")
 //   prefix    welke genoemde items gevraagd worden (op de id); zonder: genoemde items die niet gevraagd worden (T5a)
+//   doelIds   E1 (optioneel): alleen relaties waarvan het doel in deze lijst staat (de landen van een regio van Europa), in beide
+//             richtingen
 //   pool      { soort, prefix }: waar de foute keuzes vandaan komen (kennisbank-items van die soort), of { ids: [...] }: een vaste
 //             lijst, of een functie(genoemde id) die een van beide geeft (bijvoorbeeld per land andere steden)
 //   tekst     functie(naam van het genoemde item) -> de vraag
@@ -20,7 +22,7 @@ export function genoemdeIds(bron, o) {
   var gezien = {}, uit = [];
   bron.relaties(o.relatie).forEach(function(r) {
     var g = o.gevraagd === "van" ? r.naar : r.van;
-    if ((!o.prefix || g.indexOf(o.prefix) === 0) && !(o.zonder && o.zonder.indexOf(g) >= 0) && !gezien[g]) { gezien[g] = 1; uit.push(g); }
+    if ((!o.prefix || g.indexOf(o.prefix) === 0) && !(o.zonder && o.zonder.indexOf(g) >= 0) && (!o.doelIds || o.doelIds.indexOf(r.naar) >= 0) && !gezien[g]) { gezien[g] = 1; uit.push(g); }
   });
   return uit;
 }

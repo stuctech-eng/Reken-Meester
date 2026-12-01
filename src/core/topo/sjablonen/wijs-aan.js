@@ -7,7 +7,8 @@
 //   choices    hoogstens 4 namen uit dezelfde vraagset, met een buur als die er is (alleen als het oefenscherm de kaart niet kan
 //              tonen; resolveInput)
 //   kaart      { kaart, laag, antwoordId, focus }: het oefenscherm toont de kaart als invoer (inputType "kaart"); focus is de
-//              omhullende van de hele vraagset (bij elke vraag van het onderdeel dezelfde, dus geen hint): het beginbeeld
+//              omhullende van de hele vraagset (bij elke vraag van het onderdeel dezelfde, dus geen hint): het beginbeeld;
+//              met o.inzoomen (E1, Europa) ook inzoomen: true: de kaart begint op de grootste zoomstap waarin de focus past
 //   tekstVraag true: een hele zin (de bestaande weergave van het oefenscherm)
 // Welk gebied gevraagd wordt, kiest data.js (een ronde langs alle gebieden en onderdelen van de vaardigheid).
 
@@ -20,7 +21,9 @@ export function vraagIds(laagObj, prefix, zonder, alleen) {
   return laagObj.items.filter(function(it) { return (!prefix || it.id.indexOf(prefix) === 0) && !(zonder && zonder.indexOf(it.id) >= 0) && (!alleen || alleen.indexOf(it.id) >= 0); }).map(function(it) { return it.id; });
 }
 // o.metRelatie (T5a, optioneel): alleen de items die bron zijn van die relatie (nb24: de provinciehoofdsteden)
+// o.ids (E1, optioneel): alleen deze items (de landen van een regio van Europa; de laag landen heeft geen voorvoegsel per regio)
 export function alleenVan(bron, o) {
+  if (o.ids) return o.ids.slice();
   return o.metRelatie ? bron.relaties(o.metRelatie).map(function(r) { return r.van; }) : null;
 }
 // Het beginbeeld: de omhullende van de vraagset, of met o.vrijeStart (T5a, nb25: zonder hulp) de hele kaart
@@ -43,7 +46,7 @@ export function maakWijsAan(bron) {
       tekstVraag: true,
       inputType: "kaart",
       gradingRule: "kaart_item",
-      kaart: { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids) },
+      kaart: o.inzoomen ? { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids), inzoomen: true } : { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids) },
     };
   };
 }

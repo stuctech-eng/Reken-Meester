@@ -46,6 +46,8 @@ var STATUS_KONINKRIJK = { sjabloon: "status", kaart: "koninkrijk", laag: "konink
   tekst: function(n) { return "Wat is " + n + " binnen het Koninkrijk der Nederlanden?"; } };
 // het lidwoord van een water in een vraag: het Zwarte Water, de Maas
 function lidwoord(n) { return n === "Zwarte Water" ? "het " : "de "; }
+// E1: sinds de modus Europa staan ook de hoofdsteden van Europa in de kennisbank; nb05 vraagt alleen naar Nederland en België
+function alleenNLBE(o) { o.doelIds = ["NLD", "BEL"]; return o; }
 function provNL() { return { soort: "provincie", prefix: "prov-nl-" }; }
 function provBE() { return { soort: "provincie", prefix: "prov-be-" }; }
 
@@ -60,9 +62,9 @@ var DEFS = [
     relatie("provinciehoofdstad-van", "van", "prov-nl-", { soort: "stad", prefix: "stad-nl-" }, function(n) { return "Wat is de hoofdstad van de provincie " + n + "?"; }),
     relatie("provinciehoofdstad-van", "naar", "stad-nl-", { soort: "provincie", prefix: "prov-nl-" }, function(n) { return "Van welke provincie is " + n + " de hoofdstad?"; }) ] },
   { id: "nb05", label: "Hoofdsteden van Nederland en België", desc: "Amsterdam en Brussel, en de zetel van de Belgische regering", minCorrect: 5, onderdelen: [
-    relatie("hoofdstad-van", "van", "", function(id) { return { ids: id === "NLD" ? ["stad-nl-den-haag", "stad-nl-rotterdam", "stad-nl-utrecht"] : ["stad-be-antwerpen", "stad-be-gent", "stad-be-luik"] }; }, function(n) { return "Wat is de hoofdstad van " + n + "?"; }),
+    alleenNLBE(relatie("hoofdstad-van", "van", "", function(id) { return { ids: id === "NLD" ? ["stad-nl-den-haag", "stad-nl-rotterdam", "stad-nl-utrecht"] : ["stad-be-antwerpen", "stad-be-gent", "stad-be-luik"] }; }, function(n) { return "Wat is de hoofdstad van " + n + "?"; })),
     relatie("regeringszetel-van", "van", "BEL", { ids: ["stad-be-antwerpen", "stad-be-gent", "stad-be-luik"] }, function(n) { return "In welke stad zetelt de federale regering van " + n + "?"; }),
-    relatie("hoofdstad-van", "naar", "", { ids: ["NLD", "BEL", "DEU"] }, function(n) { return "Van welk land is " + n + " de hoofdstad?"; }) ] },
+    alleenNLBE(relatie("hoofdstad-van", "naar", "", { ids: ["NLD", "BEL", "DEU"] }, function(n) { return "Van welk land is " + n + " de hoofdstad?"; })) ] },
   { id: "nb06", label: "Steden aanwijzen", desc: "De grote steden van Nederland", minCorrect: 28, onderdelen: [
     wijsAan("steden", "stad-nl-", "de stad", ["stad-nl-ijmond"]) ] },
   { id: "nb07", label: "Waddeneilanden", desc: "De vijf bewoonde Waddeneilanden benoemen en aanwijzen", minCorrect: 10, onderdelen: [

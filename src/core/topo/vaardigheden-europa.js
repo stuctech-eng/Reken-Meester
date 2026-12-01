@@ -1,0 +1,142 @@
+// De vaardigheden van de modus Europa (topo_europa), deel E1-1: eu02 tot en met eu10 (plan E1 par. 5; plan T1 deel 3).
+// eu01 (Europa en zijn grens) en eu11 (op de grens van Europa en Azie) volgen met de lijn van de waterscheiding (HydroBASINS).
+// Alleen de beschrijving staat in de standaardbundel; de vragen maakt data.js, dat pas bij het openen van de modus laadt (laden.js).
+// NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
+//
+// De landen per regio volgens de VN (M49, items/landen.js feit werelddeel.groep); test-topo-europa.mjs controleert de lijsten.
+// De kleine staten (Andorra, Liechtenstein, Luxemburg, Malta, Monaco, San Marino, Vaticaanstad) staan alleen in eu06, met een
+// ingezoomd beginbeeld; in eu02 tot en met eu05 blijven ze op de kaart en tikbaar, maar worden ze niet gevraagd.
+// Namen volgens de Taalunie (Wit-Rusland, Kiev; Belarus en Kyiv zijn goedgekeurde varianten).
+
+import { createSkills } from "../skills/flow.js";
+import { topo } from "./laden.js";
+
+export var TOPO_EUROPA_KAARTEN = ["europa"];
+
+var K = "europa", L = "landen";
+export var REGIO = {
+  west: ["AUT", "BEL", "CHE", "DEU", "FRA", "LIE", "LUX", "MCO", "NLD"],
+  noord: ["DNK", "EST", "FIN", "GBR", "IRL", "ISL", "LTU", "LVA", "NOR", "SWE"],
+  zuid: ["ALB", "AND", "BIH", "ESP", "GRC", "HRV", "ITA", "MKD", "MLT", "MNE", "PRT", "SMR", "SRB", "SVN", "VAT"],
+  oost: ["BGR", "BLR", "CZE", "HUN", "MDA", "POL", "ROU", "RUS", "SVK", "UKR"]
+};
+export var KLEINE_STATEN = ["AND", "LIE", "LUX", "MCO", "MLT", "SMR", "VAT"];
+function zonderKlein(lijst) { return lijst.filter(function(x) { return KLEINE_STATEN.indexOf(x) < 0; }); }
+// Nederland heeft geen gewone hoofdstadvraag (bijzonder geval, T1 par. 3.6; Amsterdam staat in nb05)
+function zonderNL(lijst) { return lijst.filter(function(x) { return x !== "NLD"; }); }
+
+function benoemLand(ids) { return { sjabloon: "benoem", kaart: K, laag: L, prefix: "", vraag: "Welk land is oranje?", typen: false, zonder: [], ids: ids }; }
+function wijsLand(ids) { return { sjabloon: "wijs-aan", kaart: K, laag: L, prefix: "", soortwoord: "het land", zonder: [], ids: ids, inzoomen: true }; }
+// De hoofdsteden van een regio: beide richtingen; de foute keuzes uit dezelfde regio
+function hoofdstadVan(landen) {
+  return { sjabloon: "relatie", relatie: "hoofdstad-van", gevraagd: "van", prefix: "", zonder: [], doelIds: landen,
+    pool: function() { return { ids: topo().relaties("hoofdstad-van").filter(function(r) { return landen.indexOf(r.naar) >= 0; }).map(function(r) { return r.van; }) }; },
+    tekst: function(n) { return "Wat is de hoofdstad van " + n + "?"; } };
+}
+function landVan(landen) {
+  return { sjabloon: "relatie", relatie: "hoofdstad-van", gevraagd: "naar", prefix: "", zonder: [], doelIds: landen, pool: { ids: landen.slice() },
+    tekst: function(n) { return "Van welk land is " + n + " de hoofdstad?"; } };
+}
+
+var DEFS = [
+  { id: "eu02", label: "Landen van West-Europa", desc: "Zes landen van West-Europa benoemen en aanwijzen", minCorrect: 12, onderdelen: [
+    benoemLand(zonderKlein(REGIO.west)), wijsLand(zonderKlein(REGIO.west)) ] },
+  { id: "eu03", label: "Landen van Noord-Europa", desc: "Tien landen van Noord-Europa benoemen en aanwijzen", minCorrect: 20, onderdelen: [
+    benoemLand(zonderKlein(REGIO.noord)), wijsLand(zonderKlein(REGIO.noord)) ] },
+  { id: "eu04", label: "Landen van Zuid-Europa", desc: "Elf landen van Zuid-Europa benoemen en aanwijzen", minCorrect: 22, onderdelen: [
+    benoemLand(zonderKlein(REGIO.zuid)), wijsLand(zonderKlein(REGIO.zuid)) ] },
+  { id: "eu05", label: "Landen van Oost-Europa", desc: "Tien landen van Oost-Europa benoemen en aanwijzen", minCorrect: 20, onderdelen: [
+    benoemLand(zonderKlein(REGIO.oost)), wijsLand(zonderKlein(REGIO.oost)) ] },
+  { id: "eu06", label: "De kleine staten", desc: "Andorra, Liechtenstein, Luxemburg, Malta, Monaco, San Marino en Vaticaanstad aanwijzen", minCorrect: 7, onderdelen: [
+    wijsLand(KLEINE_STATEN.slice()) ] },
+  { id: "eu07", label: "Hoofdsteden van West-Europa", desc: "De hoofdsteden van West-Europa, in beide richtingen", minCorrect: 16, onderdelen: [
+    hoofdstadVan(zonderNL(REGIO.west)), landVan(zonderNL(REGIO.west)) ] },
+  { id: "eu08", label: "Hoofdsteden van Noord-Europa", desc: "De hoofdsteden van Noord-Europa, in beide richtingen", minCorrect: 20, onderdelen: [
+    hoofdstadVan(REGIO.noord), landVan(REGIO.noord) ] },
+  { id: "eu09", label: "Hoofdsteden van Zuid-Europa", desc: "De hoofdsteden van Zuid-Europa, in beide richtingen", minCorrect: 30, onderdelen: [
+    hoofdstadVan(REGIO.zuid), landVan(REGIO.zuid) ] },
+  { id: "eu10", label: "Hoofdsteden van Oost-Europa", desc: "De hoofdsteden van Oost-Europa, in beide richtingen", minCorrect: 20, onderdelen: [
+    hoofdstadVan(REGIO.oost), landVan(REGIO.oost) ] },
+];
+
+var HULP = {
+  eu02: {
+    strategy: "West-Europa",
+    tip: "Frankrijk is het grote land in het westen. Duitsland ligt in het midden, met Nederland en België aan de Noordzee. Zwitserland en Oostenrijk liggen in de Alpen.",
+    uitleg: "West-Europa volgens de indeling van de VN: België, Duitsland, Frankrijk, Nederland, Oostenrijk en Zwitserland, en de kleine staten Liechtenstein, Luxemburg en Monaco (die oefen je in De kleine staten).",
+    voorbeeld: "Tik het land Oostenrijk aan: ga vanuit Duitsland naar het zuidoosten, het langgerekte land in de Alpen, ten oosten van Zwitserland.",
+  },
+  eu03: {
+    strategy: "Noord-Europa",
+    tip: "Noorwegen, Zweden en Finland liggen naast elkaar in het noorden. Denemarken ligt boven Duitsland. Estland, Letland en Litouwen liggen van noord naar zuid aan de Oostzee.",
+    uitleg: "Noord-Europa volgens de VN: de Scandinavische landen, Finland, IJsland, de drie Baltische staten, en ook het Verenigd Koninkrijk en Ierland.",
+    voorbeeld: "Tik het land Letland aan: van de drie Baltische staten aan de Oostzee is het de middelste, tussen Estland (noord) en Litouwen (zuid).",
+  },
+  eu04: {
+    strategy: "Zuid-Europa",
+    tip: "Spanje en Portugal liggen op het Iberisch Schiereiland, Italië is de laars, Griekenland ligt helemaal in het zuidoosten. Daartussen liggen de landen van de Balkan.",
+    uitleg: "Zuid-Europa volgens de VN: Spanje, Portugal, Italië, Griekenland en de landen van de westelijke Balkan (Slovenië, Kroatië, Bosnië en Herzegovina, Servië, Montenegro, Albanië, Noord-Macedonië). Andorra, Malta, San Marino en Vaticaanstad oefen je in De kleine staten.",
+    voorbeeld: "Tik het land Albanië aan: aan de kust van de Adriatische Zee, tussen Montenegro (noord) en Griekenland (zuid), tegenover de hak van Italië.",
+  },
+  eu05: {
+    strategy: "Oost-Europa",
+    tip: "Rusland is het grootste land, in het oosten. Ten westen ervan liggen Wit-Rusland en Oekraïne, en daarnaast Polen, Tsjechië, Slowakije, Hongarije, Roemenië, Moldavië en Bulgarije.",
+    uitleg: "Oost-Europa volgens de VN: Rusland, Oekraïne, Wit-Rusland, Moldavië, Polen, Tsjechië, Slowakije, Hongarije, Roemenië en Bulgarije.",
+    voorbeeld: "Tik het land Moldavië aan: het kleine land tussen Roemenië (west) en Oekraïne (noord, oost en zuid).",
+  },
+  eu06: {
+    strategy: "Inzoomen",
+    tip: "Zoom in met + en kijk goed: deze landen zijn heel klein. Is je tik niet duidelijk, dan kies je uit een lijstje.",
+    uitleg: "De zeven kleine staten: Andorra (tussen Frankrijk en Spanje), Liechtenstein (tussen Zwitserland en Oostenrijk), Luxemburg (tussen België, Frankrijk en Duitsland), Malta (eiland onder Sicilië), Monaco (aan de Franse kust bij Italië), San Marino (in Italië) en Vaticaanstad (in Rome).",
+    voorbeeld: "Tik Liechtenstein aan: zoom in op de Alpen; het ligt op de grens van Zwitserland en Oostenrijk.",
+  },
+  eu07: {
+    strategy: "Hoofdsteden West-Europa",
+    tip: "Leer ze per land: België Brussel, Duitsland Berlijn, Frankrijk Parijs, Oostenrijk Wenen, Zwitserland Bern. Bij Luxemburg en Monaco hebben land en stad dezelfde naam.",
+    uitleg: "De hoofdstad van een land volgens de Taalunie. Luxemburg en Monaco zijn stadstaten of hebben een hoofdstad met dezelfde naam als het land. Nederland staat hier niet bij: dat oefen je in Nederland en België.",
+    voorbeeld: "Wat is de hoofdstad van Zwitserland? Niet Zürich of Genève (grote steden), maar Bern.",
+  },
+  eu08: {
+    strategy: "Hoofdsteden Noord-Europa",
+    tip: "Denemarken Kopenhagen, Noorwegen Oslo, Zweden Stockholm, Finland Helsinki, IJsland Reykjavik. De Baltische staten: Estland Tallinn, Letland Riga, Litouwen Vilnius.",
+    uitleg: "De hoofdstad van een land volgens de Taalunie, zoals Kopenhagen (Deens: København) en Londen voor het Verenigd Koninkrijk.",
+    voorbeeld: "Van welk land is Vilnius de hoofdstad? Van de drie Baltische staten ligt Litouwen het zuidelijkst; Vilnius is de hoofdstad van Litouwen.",
+  },
+  eu09: {
+    strategy: "Hoofdsteden Zuid-Europa",
+    tip: "Spanje Madrid, Portugal Lissabon, Italië Rome, Griekenland Athene. Op de Balkan: Ljubljana, Zagreb, Sarajevo, Belgrado, Podgorica, Tirana en Skopje.",
+    uitleg: "De hoofdstad van een land volgens de Taalunie. San Marino en Vaticaanstad zijn stadstaten: land en hoofdstad hebben dezelfde naam. De hoofdstad van Malta is Valletta, die van Andorra Andorra la Vella.",
+    voorbeeld: "Wat is de hoofdstad van Noord-Macedonië? Skopje.",
+  },
+  eu10: {
+    strategy: "Hoofdsteden Oost-Europa",
+    tip: "Rusland Moskou, Oekraïne Kiev, Wit-Rusland Minsk, Polen Warschau, Tsjechië Praag, Slowakije Bratislava, Hongarije Boedapest, Roemenië Boekarest, Moldavië Chisinau, Bulgarije Sofia.",
+    uitleg: "De hoofdstad van een land volgens de Taalunie. De Taalunie schrijft Kiev en Wit-Rusland; Kyiv en Belarus zijn ook goed.",
+    voorbeeld: "Van welk land is Bratislava de hoofdstad? Van Slowakije, het buurland van Oostenrijk; Bratislava ligt dicht bij Wenen.",
+  },
+};
+
+var RUW = DEFS.map(function(v) {
+  var h = HULP[v.id];
+  return {
+    id: v.id, label: v.label, desc: v.desc, minCorrect: v.minCorrect,
+    strategy: h.strategy, tip: h.tip, uitleg: h.uitleg, voorbeeld: h.voorbeeld,
+    deck: true,
+    make: function() { return topo().maak(v, DEFS); },
+  };
+});
+
+var GEMAAKT = createSkills("topo_europa", RUW);
+// Beheersing per item, zoals bij Nederland en België (vaardigheden-nlbe.js): alle vaardigheden van E1-1 zijn Basis (B)
+GEMAAKT.list.forEach(function(sk, i) {
+  var def = DEFS[i];
+  sk.niveau = def.niveau || "B";
+  sk.opAntwoord = function(q, goed, invoer) { return topo().opAntwoord(q, goed, invoer); };
+  sk.uitlegBijFout = function(q, keuze) { return topo().uitlegBijFout(q, keuze); };
+  sk.itemVoorwaarde = true;
+  sk.kennisSleutels = function() { return topo().sleutelsVanDef(def); };
+  sk.extraVoorwaarde = function() { return topo().itemsOk(def); };
+});
+export var TOPO_EUROPA_SKILLS = GEMAAKT.list;
+export var TOPO_EUROPA_ORDER = DEFS.map(function(v) { return v.id; });
+export var TOPO_EUROPA_DEFS = DEFS;

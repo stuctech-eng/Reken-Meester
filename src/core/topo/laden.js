@@ -10,6 +10,8 @@
 var KAARTBESTAND = {
   nlbe: function() { return import("./kaarten/nlbe-basis.js"); },
   koninkrijk: function() { return import("./kaarten/koninkrijk.js"); },
+  // E1 (plan E1 par. 6): de kaart van de modus Europa, in een keer (nog geen delen)
+  europa: function() { return import("./kaarten/europa.js"); },
 };
 var DEELBESTAND = {
   "nlbe/water": function() { return import("./kaarten/nlbe-water.js"); },

@@ -291,10 +291,14 @@ function knipRing(ring, lat, noord) {
 }
 function knip(delen, lat, noord) { return delen.map(function(c) { return c.map(function(rr) { return knipRing(rr, lat, noord); }).filter(function(rr) { return rr.length >= 4; }); }).filter(function(c) { return c.length; }); }
 
-// NE admin-0: per ADM0_A3 alle delen (polygonen), met de conventies
+// NE admin-0: per ADM0_A3 alle delen (polygonen), met de conventies. Standaard admin_0_map_units (de grenzen zoals ze feitelijk
+// liggen); een kaart kan met neLanden een ander admin-0-bestand kiezen (plan E1 par. 1: Europa met het standpunt van Nederland,
+// ne_10m_admin_0_countries_nld; daar horen de Krim bij Oekraine en Noord-Cyprus bij Cyprus)
+export var NE_LANDEN_STANDAARD = "ne_10m_admin_0_map_units.geojson";
+function neLandenBestand(cfg) { return cfg.neLanden || NE_LANDEN_STANDAARD; }
 function neLanden(B, cfg) {
   var per = {};
-  B.ne("ne_10m_admin_0_map_units.geojson").fs.forEach(function(f) {
+  B.ne(neLandenBestand(cfg)).fs.forEach(function(f) {
     var k = f.properties.ADM0_A3, g = f.geometry, d = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
     per[k] = (per[k] || []).concat(d);
   });
@@ -312,7 +316,7 @@ function neLanden(B, cfg) {
 export async function maakKaart(cfg, KB, B, gedeeld) {
   var invoer = {};
   function gebruik(id, s) { invoer[id + ":" + s] = 1; }
-  var NE = neLanden(B, cfg); gebruik("NE", NEB["ne_10m_admin_0_map_units.geojson"]);
+  var NE = neLanden(B, cfg); gebruik("NE", NEB[neLandenBestand(cfg)]);
   function item(id) { var it = KB[id]; if (!it) fout("onbekende kennisbank-id op de kaart " + cfg.id + ": " + id); return it; }
   // geometrie per bron (lon/lat, lijst van polygonen of lijnen)
   function geom(bron, id) {
@@ -386,7 +390,12 @@ export async function maakKaart(cfg, KB, B, gedeeld) {
       if (id === "BEL") { var s3 = gedeeld.stb(); gebruik("STB", s3.sha); return zetOm(s3.samen(function() { return true; }, "BEL"), lambertNaarLl()); }
       return geom("ne-land", id);
     }
-    if (bron === "ne-land") { if (it.soort !== "land") fout("geen land: " + id); if (it.geometrie.bron.sha256 !== NEB["ne_10m_admin_0_map_units.geojson"]) fout("GEOREF van " + id + " past niet bij ne-land"); return NE[it.geometrie.bron.waarde] || fout("NE: geen " + id); }
+    if (bron === "ne-land") {
+      if (it.soort !== "land") fout("geen land: " + id);
+      if (it.geometrie.bron.sha256 !== NEB["ne_10m_admin_0_map_units.geojson"] || it.geometrie.bron.sleutel !== "ADM0_A3") fout("GEOREF van " + id + " past niet bij ne-land");
+      // met een ander admin-0-bestand (neLanden): dezelfde sleutel ADM0_A3 in dat bestand
+      return NE[it.geometrie.bron.waarde] || fout("NE: geen " + id + " in " + neLandenBestand(cfg));
+    }
     if (bron === "ne-rivier") {
       var rv = B.ne("ne_10m_rivers_lake_centerlines.geojson"); gebruik("NE", rv.sha);
       var fs2 = rv.fs.filter(function(f) { return f.properties.name === it.geometrie.bron.waarde; });

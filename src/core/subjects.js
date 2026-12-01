@@ -19,6 +19,7 @@ import { WISK_MEETKUNDE_SKILLS, WISK_MEETKUNDE_ORDER } from "./skills/wiskunde-m
 import { WISK_STATISTIEK_SKILLS, WISK_STATISTIEK_ORDER } from "./skills/wiskunde-statistiek.js";
 import { WISK_FUNCTIES_SKILLS, WISK_FUNCTIES_ORDER } from "./skills/wiskunde-functies.js";
 import { TOPO_NLBE_SKILLS, TOPO_NLBE_ORDER, TOPO_NLBE_KAARTEN, topoNlbeDelen } from "./topo/vaardigheden-nlbe.js";
+import { TOPO_EUROPA_SKILLS, TOPO_EUROPA_ORDER, TOPO_EUROPA_KAARTEN } from "./topo/vaardigheden-europa.js";
 import { TOPO_ZICHTBAAR } from "./topo/zichtbaar.js";
 
 // group: de hoofdgroep op Home ("rekenen" of "wiskunde"). sub: het tussenkopje binnen Rekenen
@@ -241,6 +242,19 @@ if (TOPO_ZICHTBAAR) {
     kaarten: TOPO_NLBE_KAARTEN,
     delenVoor: topoNlbeDelen,
   });
+  // E1 (plan E1): de modus Europa, deel E1-1 (eu02 tot en met eu10); de kaart in een keer (geen delen)
+  SUBJECTS.push({
+    id: "topo_europa",
+    label: "Europa",
+    icon: "EU",
+    color: "#1d4ed8",
+    lightColor: "#eff6ff",
+    description: "Landen en hoofdsteden van Europa op de kaart",
+    available: true,
+    levels: 10,
+    group: "topografie",
+    kaarten: TOPO_EUROPA_KAARTEN,
+  });
 }
 
 export function getSubject(id) {
@@ -275,6 +289,7 @@ export var SUBJECT_SKILLS = {
   wiskunde_functies: { skills: WISK_FUNCTIES_SKILLS, order: WISK_FUNCTIES_ORDER },
 };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_nlbe = { skills: TOPO_NLBE_SKILLS, order: TOPO_NLBE_ORDER };
+if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_europa = { skills: TOPO_EUROPA_SKILLS, order: TOPO_EUROPA_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {
