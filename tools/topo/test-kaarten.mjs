@@ -28,7 +28,7 @@ import * as MK from "./maak-kaarten.mjs";
 
 var HIER = path.dirname(fileURLToPath(import.meta.url));
 var ROOT = path.resolve(HIER, "..", "..");
-var PADEN = { ne: process.argv[2], gpkg: process.argv[3], sectoren: process.argv[4], rvo: process.argv[6], krw: process.argv[7], top10: process.argv[8], nwb: process.argv[9], spw: process.argv[10], lbs: process.argv[11] }, WERK = process.argv[5];
+var PADEN = { ne: process.argv[2], gpkg: process.argv[3], sectoren: process.argv[4], rvo: process.argv[6], krw: process.argv[7], top10: process.argv[8], nwb: process.argv[9], spw: process.argv[10], lbs: process.argv[11], hyb: process.argv[12] }, WERK = process.argv[5];
 var DELEN = (process.env.DELEN || "inhoud").split(",");
 var IDS = (process.env.KAARTEN || "nlbe,europa,koninkrijk").split(",");
 var BRONNEN = JSON.parse(fs.readFileSync(path.join(HIER, "bronnen.json"), "utf8"));

@@ -389,6 +389,7 @@ var KNL = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/kanale
 var PBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/parken-be.js")).href);
 var WBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/water-be.js")).href);
 var SBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/streken-be.js")).href);
+var GEU = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/grens-europa.js")).href);
 // T5c-3: de gemeenschappen van Belgie (nb22)
 var GBE = await import(pathToFileURL(path.join(ROOT, "src/core/topo/items/gemeenschappen-be.js")).href);
 function basis62() { return { oud: kopie(L.LANDEN).concat(kopie(S.STEDEN)), nieuw: kopie(P62.PROVINCIES).concat(kopie(G62.GEWESTEN), kopie(B62.STEDEN_BE), kopie(W62.WATER_NLBE), kopie(E62.EILANDEN_NL), kopie(T5B.TAALGEBIEDEN), kopie(GG.GEMEENTEN_NL), kopie(STR.STREKEN_NL), kopie(GB.GRENSGEBIEDEN), kopie(KN.KONINKRIJK), kopie(WNL.WATER_NL), kopie(PNL.PARKEN_NL), kopie(KNL.KANALEN_NL), kopie(PBE.PARKEN_BE), kopie(WBE.WATER_BE), kopie(SBE.STREKEN_BE), kopie(GBE.GEMEENSCHAPPEN_BE)), rel: kopie(H62.HOOFDSTEDEN_NLBE).concat(kopie(GGR.GRENSGEMEENTEN_NL)), register: kopie(REGISTER), relaties: undefined, inverseFn: undefined }; }
@@ -558,8 +559,8 @@ if (uit62.fouten.length || gemist62.length) process.exit(1);
 var KD = { fouten: [], n: 0 };
 function eisKD(ok, tekst) { KD.n++; if (!ok) KD.fouten.push(tekst); }
 var KB63 = {};
-[L.LANDEN, S.STEDEN, P62.PROVINCIES, G62.GEWESTEN, B62.STEDEN_BE, W62.WATER_NLBE, E62.EILANDEN_NL, T5B.TAALGEBIEDEN, GG.GEMEENTEN_NL, STR.STREKEN_NL, GB.GRENSGEBIEDEN, KN.KONINKRIJK, WNL.WATER_NL, PNL.PARKEN_NL, KNL.KANALEN_NL, PBE.PARKEN_BE, WBE.WATER_BE, SBE.STREKEN_BE].forEach(function(lijst) { lijst.forEach(function(it) { KB63[it.id] = it; }); });
-var SOORT63 = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied" };
+[L.LANDEN, S.STEDEN, P62.PROVINCIES, G62.GEWESTEN, B62.STEDEN_BE, W62.WATER_NLBE, E62.EILANDEN_NL, T5B.TAALGEBIEDEN, GG.GEMEENTEN_NL, STR.STREKEN_NL, GB.GRENSGEBIEDEN, KN.KONINKRIJK, WNL.WATER_NL, PNL.PARKEN_NL, KNL.KANALEN_NL, PBE.PARKEN_BE, WBE.WATER_BE, SBE.STREKEN_BE, GEU.GRENS_EUROPA].forEach(function(lijst) { lijst.forEach(function(it) { KB63[it.id] = it; }); });
+var SOORT63 = { "cbs-provincie": "provincie", "stb-provincie": "provincie", "stb-gewest": "gewest", "stb-taalgebied": "taalgebied", "cbs-gemeente": "gemeente", "streek": "streek", "kb-grenspunt": "grenspunt", "stb-enclaves": "bijzonder-gebied", "ne-koninkrijk": "gebied", "kb-punt": "stad", "ne-rivier": "rivier", "cbs-eiland": "eiland", "ne-land": "land", "land-nlbe": "land", "water-zee": "zee", "water-meer": "meer", "water-zeearm": "zeearm", "water-rivier": "rivier", "water-rivier-vlak": "rivier", "rvo-park": "natuurgebied", "nwb-kanaal": "kanaal", "spw-park": "natuurgebied" , "hyb-lijn": "kaartlijn", "ne-zee": "zee" };
 var VERWACHT63 = {
   nlbe: {
     "provincies-nl": P62.PROVINCIES.filter(function(p) { return p.feiten.land.waarde === "NLD"; }).map(function(p) { return p.id; }),
@@ -597,7 +598,7 @@ for (var kb of kaartBestanden) {
     laag.items.forEach(function(x) {
       var it = KB63[x.id];
       eisKD(!!it, kb + " " + laag.id + ": " + x.id + " bestaat in de kennisbank");
-      if (it) eisKD(it.soort === SOORT63[laag.bron] || (laag.bron === "rvo-park" && it.soort === "streek" && !!it.feiten.nationaalPark), kb + " " + laag.id + ": " + x.id + " heeft soort " + it.soort + ", de laag vraagt " + SOORT63[laag.bron]);
+      if (it) eisKD(it.soort === SOORT63[laag.bron] || (laag.bron === "rvo-park" && it.soort === "streek" && !!it.feiten.nationaalPark) || (laag.bron === "ne-zee" && it.soort === "zeestraat"), kb + " " + laag.id + ": " + x.id + " heeft soort " + it.soort + ", de laag vraagt " + SOORT63[laag.bron]);
     });
     var v = (VERWACHT63[kid] || {})[laag.id];
     if (v) { var op = {}; laag.items.forEach(function(x) { op[x.id] = 1; }); v.forEach(function(id) { eisKD(!!op[id], kb + " " + laag.id + ": " + id + " staat op de kaart"); }); }

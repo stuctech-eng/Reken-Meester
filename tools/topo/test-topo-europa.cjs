@@ -1,10 +1,10 @@
-// Test van de modus Europa, deel E1-1, in Chromium (plan E1 par. 7). Vervangt de iPhone-controle niet.
+// Test van de modus Europa (plan E1, eu01 tot en met eu11) in Chromium (plan E1 par. 7). Vervangt de iPhone-controle niet.
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
 // Gebruik: NODE_PATH=$(npm root -g) node tools/topo/test-topo-europa.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
-//   - het modusscherm Europa: negen vaardigheden (eu02 tot en met eu10); het laadt de kaart Europa en niet die van Nederland en Belgie;
-//   - per vaardigheid (los oefenen, 390 x 844): 12 vragen, elk goed beantwoord (aanwijzen, kiezen); na elk antwoord "Goed zo";
+//   - het modusscherm Europa: elf vaardigheden (eu01 tot en met eu11); het laadt de kaart Europa en niet die van Nederland en Belgie;
+//   - per vaardigheid (los oefenen, 390 x 844): 12 vragen, elk goed beantwoord (aanwijzen, ook een lijn; kiezen); na elk antwoord "Goed zo";
 //     het beginbeeld van een aanwijsvraag toont de hele vraagset; bij West-Europa en de kleine staten ingezoomd (groter dan x1);
 //   - op 320 x 568: de kleine staten, 7 vragen goed, en de knop "Dit is mijn antwoord" in beeld;
 //   - geen kladblok; geen fout van de pagina.
@@ -14,8 +14,9 @@ var path = require("path");
 var URL = process.argv[2], MAP = process.argv[3];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
-var VAARDIGHEDEN = ["Landen van West-Europa", "Landen van Noord-Europa", "Landen van Zuid-Europa", "Landen van Oost-Europa", "De kleine staten",
-  "Hoofdsteden van West-Europa", "Hoofdsteden van Noord-Europa", "Hoofdsteden van Zuid-Europa", "Hoofdsteden van Oost-Europa"];
+var VAARDIGHEDEN = ["De grens van Europa", "Landen van West-Europa", "Landen van Noord-Europa", "Landen van Zuid-Europa", "Landen van Oost-Europa", "De kleine staten",
+  "Hoofdsteden van West-Europa", "Hoofdsteden van Noord-Europa", "Hoofdsteden van Zuid-Europa", "Hoofdsteden van Oost-Europa", "Op de grens van Europa en Azië"];
+var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, deels in Azië", azie: "helemaal in Azië" };
 
 (async function() {
   var root = path.resolve(__dirname, "..", "..");
@@ -25,6 +26,8 @@ var VAARDIGHEDEN = ["Landen van West-Europa", "Landen van Noord-Europa", "Landen
   LANDEN.forEach(function(l) { landNaam[l.id] = l.naam.waarde; });
   HS.forEach(function(h) { hoofdstadVan[landNaam[h.relaties[0].naar]] = h.naam.waarde; landVan[h.naam.waarde] = landNaam[h.relaties[0].naar]; });
   hoofdstadVan["België"] = "Brussel"; landVan.Brussel = "België";
+  var ligging = {};
+  (await import(path.join(root, "src/core/topo/afgeleid/europa-ligging.js"))).LIGGING_EUROPA.forEach(function(x) { ligging[landNaam[x.id]] = LIGGING_TEKST[x.waarde]; });
 
   var b = await playwright.chromium.launch(), paginaFouten = [];
   async function nieuw(w, h) {
@@ -49,17 +52,19 @@ var VAARDIGHEDEN = ["Landen van West-Europa", "Landen van Noord-Europa", "Landen
       info.inBeeld = await p.evaluate(function() { var h = window.__TOPO_APP, v = h.venster(), f = h.focus; return !!f && v.x <= f[0] + 0.5 && v.y <= f[1] + 0.5 && v.x + v.w >= f[2] - 0.5 && v.y + v.h >= f[3] - 0.5; });
       info.zoom = await p.evaluate(function() { return document.querySelector("svg[aria-label^='Kaart']").getAttribute("aria-label"); });
       info.knopOnder = await p.evaluate(function() { var x = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(b) { return /mijn antwoord/.test(b.textContent); })[0]; return x.getBoundingClientRect().bottom <= window.innerHeight + 0.5; });
-      var naam = await p.evaluate(function() { var h = window.__TOPO_APP, d = h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0]; h.zet(8, d.mx, d.my); return d.naam; });
+      // een vlak: het middelpunt (mx, my); een lijn: het middelste punt van het langste stuk
+      var naam = await p.evaluate(function() { var h = window.__TOPO_APP, d = h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0]; var m = d.soort === "lijn" ? d.ringen.slice().sort(function(a, b) { return b.length - a.length; })[0] : null; window.__TIKPUNT = m ? m[Math.floor(m.length / 2)] : [d.mx, d.my]; h.zet(8, window.__TIKPUNT[0], window.__TIKPUNT[1]); return d.naam; });
       await p.waitForTimeout(150);
-      var pt = await p.evaluate(function() { var h = window.__TOPO_APP, s = h.schaal(), v = h.venster(), d = h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0]; var r = document.querySelector("svg[aria-label^='Kaart']").getBoundingClientRect(); return { x: r.left + (d.mx - v.x) * s, y: r.top + (d.my - v.y) * s }; });
+      var pt = await p.evaluate(function() { var h = window.__TOPO_APP, s = h.schaal(), v = h.venster(), q = window.__TIKPUNT; var r = document.querySelector("svg[aria-label^='Kaart']").getBoundingClientRect(); return { x: r.left + (q[0] - v.x) * s, y: r.top + (q[1] - v.y) * s }; });
       await p.touchscreen.tap(pt.x, pt.y); await p.waitForTimeout(250);
       for (var k = 0; k < 3 && await p.getByText("Dit is mijn antwoord").isDisabled(); k++) { var l = p.getByRole("button", { name: naam, exact: true }); if (await l.count()) await l.first().click(); await p.waitForTimeout(200); }
       await p.getByText("Dit is mijn antwoord").click();
     } else {
       var antwoord;
-      if (/^Welk land is oranje\?$/.test(t)) antwoord = await p.evaluate(function() { var h = window.__TOPO_APP; return h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0].naam; });
+      if (/^Welk (land|stuk van de grens van Europa) is oranje\?$/.test(t)) antwoord = await p.evaluate(function() { var h = window.__TOPO_APP; return h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0].naam; });
       else if (/^Wat is de hoofdstad van (.+)\?$/.test(t)) antwoord = hoofdstadVan[/^Wat is de hoofdstad van (.+)\?$/.exec(t)[1]];
       else if (/^Van welk land is (.+) de hoofdstad\?$/.test(t)) antwoord = landVan[/^Van welk land is (.+) de hoofdstad\?$/.exec(t)[1]];
+      else if (/^Waar ligt (.+)\?$/.test(t)) antwoord = ligging[/^Waar ligt (.+)\?$/.exec(t)[1]];
       info.antwoord = antwoord;
       if (!antwoord) return info;
       await p.getByRole("button", { name: antwoord, exact: true }).first().click();
@@ -75,7 +80,7 @@ var VAARDIGHEDEN = ["Landen van West-Europa", "Landen van Noord-Europa", "Landen
   var m = await nieuw(390, 844);
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
-  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de negen vaardigheden");
+  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de elf vaardigheden");
   eis(m.kaarten.indexOf("europa") >= 0 && m.kaarten.every(function(k) { return k === "europa"; }), "modusscherm: alleen de kaart Europa geladen (" + m.kaarten.join(", ") + ")");
   if (MAP) await m.screenshot({ path: MAP + "/eu-modus.png" });
   await m.close();
@@ -92,7 +97,7 @@ var VAARDIGHEDEN = ["Landen van West-Europa", "Landen van Noord-Europa", "Landen
       var r = await beantwoord(p);
       if (r.goed) goed++; else mis.push(r.tekst + " (" + (r.antwoord || "") + ")");
       if (r.kaart) { zooms.push(r.zoom); if (!r.inBeeld) buiten.push(r.tekst); }
-      if (MAP && i === 0) await p.screenshot({ path: MAP + "/eu-" + (vi + 2) + ".png" });
+      if (MAP && i === 0) await p.screenshot({ path: MAP + "/eu-" + (vi + 1) + ".png" });
     }
     eis(goed === aantal, naam + ": " + aantal + " vragen goed (" + goed + "; " + mis.join(" | ") + ")");
     if (zooms.length) eis(buiten.length === 0, naam + ": het beginbeeld toont de hele vraagset (" + buiten.join(" | ") + "; zoom: " + zooms.join(", ") + ")");

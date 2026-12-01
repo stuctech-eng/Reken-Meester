@@ -10,7 +10,7 @@
 //   met de naam van de Taalunie; byte-gelijk opnieuw te maken (met de NE-map);
 // - per vaardigheid: elke combinatie (onderdeel, item) geeft een vraag; het antwoord staat in de keuzes; de keuzes zijn verschillend;
 //   minCorrect is het aantal combinaties; geen Nederland in eu07; geen kleine staat in eu02 tot en met eu05;
-// - aanwijzen begint ingezoomd (inzoomen), met dezelfde focus bij elke vraag van een onderdeel;
+// - aanwijzen begint ingezoomd (inzoomen), met dezelfde focus bij elke vraag van een onderdeel; eu01 (de grens) vanaf de hele kaart;
 // - mutanten: een verkeerde regio en een hoofdstad in het verkeerde land worden gevangen;
 // - eu11: de ligging (geheel of deels in Europa) is de verwachte tabel van plan E1 par. 2.2; de andere 43 landen geheel in Europa;
 //   geen twijfel; byte-gelijk opnieuw te maken (met beide mappen); de punten op zee van het vlak Azie liggen op zee (in geen land);
@@ -82,8 +82,8 @@ V.TOPO_EUROPA_DEFS.forEach(function(def) {
   combos.forEach(function(c) {
     var o = def.onderdelen[c.o], q;
     try { q = D.maakMet(def, o, c.id); } catch (e) { slecht.push(c.id + ": " + e.message); return; }
-    if (q.choices.indexOf(q.answer) < 0 || new Set(q.choices).size !== q.choices.length || q.choices.length < (o.sjabloon === "status" ? 3 : 4)) slecht.push(c.id + ": keuzes " + q.choices.join("/"));
-    if (q.kaart && o.sjabloon === "wijs-aan") { if (!q.kaart.inzoomen) slecht.push(c.id + ": niet inzoomen"); focus[c.o] = focus[c.o] || JSON.stringify(q.kaart.focus); if (focus[c.o] !== JSON.stringify(q.kaart.focus)) slecht.push(c.id + ": andere focus"); }
+    if (q.choices.indexOf(q.answer) < 0 || new Set(q.choices).size !== q.choices.length || q.choices.length < (o.sjabloon === "status" ? 3 : def.id === "eu01" && o.sjabloon === "wijs-aan" ? 1 : 4)) slecht.push(c.id + ": keuzes " + q.choices.join("/"));
+    if (q.kaart && o.sjabloon === "wijs-aan" && !o.vrijeStart) { if (!q.kaart.inzoomen) slecht.push(c.id + ": niet inzoomen"); focus[c.o] = focus[c.o] || JSON.stringify(q.kaart.focus); if (focus[c.o] !== JSON.stringify(q.kaart.focus)) slecht.push(c.id + ": andere focus"); }
   });
   eis(slecht.length === 0, def.id + ": elke combinatie geeft een goede vraag (" + slecht.slice(0, 5).join("; ") + ")");
   eis(combos.length === def.minCorrect, def.id + ": minCorrect " + def.minCorrect + " is het aantal combinaties " + combos.length);
@@ -91,6 +91,11 @@ V.TOPO_EUROPA_DEFS.forEach(function(def) {
 var eu07 = V.TOPO_EUROPA_DEFS.filter(function(d) { return d.id === "eu07"; })[0];
 eis(D.combinaties(eu07).every(function(c) { return c.id !== "NLD" && c.id !== "stad-nl-amsterdam"; }), "eu07: geen Nederland");
 eis(["eu02", "eu03", "eu04", "eu05"].every(function(id) { var d = V.TOPO_EUROPA_DEFS.filter(function(x) { return x.id === id; })[0]; return D.combinaties(d).every(function(c) { return V.KLEINE_STATEN.indexOf(c.id) < 0; }); }), "eu02 tot en met eu05: geen kleine staat");
+
+// eu01: de zes stukken van de grens op de kaart, in de volgorde van E1-b
+var GR = (await laad("src/core/topo/items/grens-europa.js")).GRENS_EUROPA;
+var opKaart = []; ["grens-zeeen", "grens-rivier", "grens-lijnen"].forEach(function(l) { opKaart = opKaart.concat(D.laag("europa", l).items.map(function(x) { return x.id; })); });
+eis(GR.length === 6 && GR.every(function(g, i) { return g.feiten.grensEuropa.waarde === i + 1 && opKaart.indexOf(g.id) >= 0; }) && opKaart.length === 6, "eu01: zes stukken van de grens, alle op de kaart");
 
 // eu11
 var LG = await laad("src/core/topo/afgeleid/europa-ligging.js");
@@ -112,6 +117,8 @@ if (NE && HYB) {
   var opLand = [];
   ["kaspisch", "zwarteZee", "straten", "egeisch"].forEach(function(k) { GE.WATERPUNTEN[k].forEach(function(p) { var f = alleLanden.filter(function(x) { return MK2.binnenLand(p, x.geometry); })[0]; if (f) opLand.push(k + " " + p.join(",") + " in " + f.properties.ADM0_A3); }); });
   eis(opLand.length === 0, "de punten op zee van het vlak Azie liggen in geen land (" + opLand.join("; ") + ")");
+  var MG = await import(pathToFileURL(path.join(HIER, "maak-grens-europa.mjs")).href);
+  eis(Buffer.from(MG.tekst(MG.bouw(NE))).equals(fs.readFileSync(path.join(ROOT, "src/core/topo/items/grens-europa.js"))), "byte-gelijk: items/grens-europa.js");
 }
 
 console.log("test-topo-europa: " + (fouten.length ? "FOUT" : "GOED") + ": " + (n - fouten.length) + " controles geslaagd, " + fouten.length + " mislukt");

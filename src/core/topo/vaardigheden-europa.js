@@ -40,6 +40,12 @@ function landVan(landen) {
     tekst: function(n) { return "Van welk land is " + n + " de hoofdstad?"; } };
 }
 
+// eu01: de zes stukken van de grens van Europa en Azie (besluit E1-b), in drie lagen van de kaart europa
+var GRENS = ["grens-oeralgebergte", "rivier-oeral", "zee-kaspische-zee", "grens-kaukasus", "zee-zwarte-zee", "zeestraat-bosporus-dardanellen"];
+function benoemGrens(laag) { return { sjabloon: "benoem", kaart: K, laag: laag, prefix: "", vraag: "Welk stuk van de grens van Europa is oranje?", typen: false, zonder: [], keuzeIds: GRENS.slice() }; }
+// aanwijzen vanaf de hele kaart (vrijeStart): een beginbeeld rond het gevraagde stuk zou het antwoord verraden
+function wijsGrens(laag, ids, soortwoord) { return { sjabloon: "wijs-aan", kaart: K, laag: laag, prefix: "", soortwoord: soortwoord, zonder: [], ids: ids, vrijeStart: true }; }
+
 // eu11: geheel of deels in Europa (sjabloon status met het afgeleide feit inEuropa)
 function ligging(ids) {
   return { sjabloon: "status", feit: "inEuropa", kaart: K, laag: L, prefix: "", zonder: [], ids: ids,
@@ -48,6 +54,10 @@ function ligging(ids) {
 }
 
 var DEFS = [
+  { id: "eu01", label: "De grens van Europa", desc: "De zes stukken van de grens tussen Europa en Azië benoemen en aanwijzen", minCorrect: 12, onderdelen: [
+    benoemGrens("grens-lijnen"), benoemGrens("grens-rivier"), benoemGrens("grens-zeeen"),
+    wijsGrens("grens-lijnen", ["grens-oeralgebergte"], "de grens over het"), wijsGrens("grens-lijnen", ["grens-kaukasus"], "de grens over de"),
+    wijsGrens("grens-rivier", ["rivier-oeral"], "de rivier de"), wijsGrens("grens-zeeen", ["zee-kaspische-zee", "zee-zwarte-zee", "zeestraat-bosporus-dardanellen"], "de") ] },
   { id: "eu02", label: "Landen van West-Europa", desc: "Zes landen van West-Europa benoemen en aanwijzen", minCorrect: 12, onderdelen: [
     benoemLand(zonderKlein(REGIO.west)), wijsLand(zonderKlein(REGIO.west)) ] },
   { id: "eu03", label: "Landen van Noord-Europa", desc: "Tien landen van Noord-Europa benoemen en aanwijzen", minCorrect: 20, onderdelen: [
@@ -71,6 +81,12 @@ var DEFS = [
 ];
 
 var HULP = {
+  eu01: {
+    strategy: "Van noord naar zuid",
+    tip: "Volg de grens van boven naar beneden: het Oeralgebergte, de rivier de Oeral, de Kaspische Zee, de Kaukasus, de Zwarte Zee en dan de Bosporus en de Dardanellen bij Istanbul.",
+    uitleg: "Europa en Azië liggen op hetzelfde stuk land. Daarom is afgesproken waar de grens ligt: over de top van het Oeralgebergte en de Kaukasus (waar het water naar twee kanten wegstroomt), langs de rivier de Oeral en door de zeeën ertussen. Tussen de Bosporus en de Dardanellen ligt de Zee van Marmara.",
+    voorbeeld: "Welk stuk van de grens is oranje? Een lange lijn van noord naar zuid, ver in Rusland: dat is de grens over het Oeralgebergte.",
+  },
   eu02: {
     strategy: "West-Europa",
     tip: "Frankrijk is het grote land in het westen. Duitsland ligt in het midden, met Nederland en België aan de Noordzee. Zwitserland en Oostenrijk liggen in de Alpen.",
