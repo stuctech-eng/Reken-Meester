@@ -6,10 +6,26 @@ var FULL_H  = "88vh";
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
-export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, children }) {
+// K1 (kladblok, plan K1): dezelfde schuiflade met instelbare maten; zonder die props precies zoals op het homescherm.
+//   peekH            hoogte van de balk die altijd zichtbaar is (standaard 80)
+//   fullH            hoogte als hij open is (standaard "88vh")
+//   veiligeRand      true: de veilige zone onderaan (iPhone) komt bij de balk en bij de inhoud
+//   backdrop         false: geen donkere laag over het scherm (de som blijft gewoon zichtbaar)
+//   icoon, tipKleur  het teken en de kleur van de tekst in de balk (standaard het boekje en groen)
+//   sleepAlleenBalk  true: alleen de balk is sleepbaar (tikken en typen in de inhoud schuift niets)
+//   open, onOpenChange  van buiten bestuurd (bijvoorbeeld een knop Klaar in de inhoud); zonder open: zelf
+export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, children, peekH, fullH, veiligeRand, backdrop, icoon, tipKleur, sleepAlleenBalk, open, onOpenChange, ariaLabel }) {
+  var PEEK = peekH === undefined ? PEEK_H : peekH;
+  var FULL = fullH === undefined ? FULL_H : fullH;
+  var RAND = veiligeRand ? " - env(safe-area-inset-bottom, 0px)" : "";
   var openState = useState(false);
-  var isOpen    = openState[0];
-  var setIsOpen = openState[1];
+  var bestuurd  = open !== undefined;
+  var isOpen    = bestuurd ? open : openState[0];
+  function setIsOpen(v) {
+    var nieuw = typeof v === "function" ? v(isOpenRef.current) : v;
+    if (!bestuurd) openState[1](nieuw);
+    if (onOpenChange && nieuw !== isOpenRef.current) onOpenChange(nieuw);
+  }
 
   // dragOffset: pixels die de sheet tijdens slepen extra verschoven is (positief = naar beneden)
   var dragOffsetState = useState(0);
@@ -25,13 +41,14 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
   var currentDelta = useRef(0);
   var isOpenRef    = useRef(isOpen);
   var sheetRef     = useRef(null);
+  var balkRef      = useRef(null);
 
   // Houd isOpenRef synchroon met isOpen voor gebruik in DOM-listeners
   useEffect(function() { isOpenRef.current = isOpen; }, [isOpen]);
 
   // Registreer touchmove als non-passive zodat preventDefault werkt
   useEffect(function() {
-    var el = sheetRef.current;
+    var el = sleepAlleenBalk ? balkRef.current : sheetRef.current;
     if (!el) return;
 
     function handleMove(e) {
@@ -80,7 +97,7 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
   return (
     <>
       {/* Backdrop */}
-      <div
+      {backdrop !== false && <div
         onClick={function() { setIsOpen(false); }}
         style={{
           position: "fixed",
@@ -91,23 +108,25 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
           pointerEvents: isOpen ? "auto" : "none",
           transition: "opacity 0.3s ease",
         }}
-      />
+      />}
 
       {/* Sheet */}
       <div
         ref={sheetRef}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+        role={ariaLabel ? "region" : undefined}
+        aria-label={ariaLabel}
+        onTouchStart={sleepAlleenBalk ? undefined : onTouchStart}
+        onTouchEnd={sleepAlleenBalk ? undefined : onTouchEnd}
         style={{
           position: "fixed",
           left: 0,
           right: 0,
           bottom: 0,
-          height: FULL_H,
+          height: FULL,
           zIndex: 50,
           transform: isOpen
             ? ("translateY(" + dragOffset + "px)")
-            : ("translateY(calc(100% - " + PEEK_H + "px - " + (-dragOffset) + "px))"),
+            : ("translateY(calc(100% - " + PEEK + "px" + RAND + " - " + (-dragOffset) + "px))"),
           transition: isDragging ? "none" : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
           display: "flex",
           flexDirection: "column",
@@ -118,7 +137,7 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
       >
 
         {/* ── Peek balk (altijd zichtbaar, volledig klikbaar en sleepbaar) ── */}
-        <div style={{ flexShrink: 0 }}>
+        <div ref={balkRef} onTouchStart={sleepAlleenBalk ? onTouchStart : undefined} onTouchEnd={sleepAlleenBalk ? onTouchEnd : undefined} style={{ flexShrink: 0 }}>
 
           {/* Tip tekst met streepje erboven — hele balk is drag-zone */}
           {tipText && (
@@ -154,10 +173,10 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
                 paddingLeft: 16,
                 paddingRight: 16,
               }}>
-                <span style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>{"📚"}</span>
+                <span style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>{icoon === undefined ? "📚" : icoon}</span>
                 <span style={{
                   fontSize: T.sm,
-                  color: "#15803d",
+                  color: tipKleur || "#15803d",
                   fontWeight: 600,
                   flex: 1,
                   lineHeight: 1.35,
@@ -224,6 +243,7 @@ export default function BottomSheet({ tipText, tabs, activeTab, onTabChange, chi
         {/* ── Scrollbare content ── */}
         <div style={{
           flex: 1,
+          paddingBottom: veiligeRand ? "env(safe-area-inset-bottom, 0px)" : undefined,
           overflowY: "auto",
           WebkitOverflowScrolling: "touch",
           opacity: isOpen ? 1 : 0,

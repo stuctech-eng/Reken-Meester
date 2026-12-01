@@ -280,6 +280,9 @@ export var DEFAULT_SAVE = {
   // Settings
   sound: true,
 
+  // Kladblok in het oefenscherm (plan K1): standaard aan; alleen false zet het uit
+  kladblok: true,
+
   // Antwoord geven per modus: "typen" of "kiezen" (standaard; ook als een modus hier niet staat)
   answerModes: {},
 };

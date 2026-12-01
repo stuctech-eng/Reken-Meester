@@ -1203,6 +1203,7 @@ export default function App() {
         skillStats={fixedSubjData.skillStats || {}}
         fixedSkillId={fixedSkillId}
         answerMode={answerModeFor(subjectId)}
+        kladblok={save.kladblok !== false}
         onBack={leaveFixed}
         onFinish={leaveFixed}
       />
@@ -1238,6 +1239,7 @@ export default function App() {
         onAutoNext={autoActive ? handleAutoNext : null}
         onProgress={handleProgress}
         answerMode={answerModeFor(subjectId)}
+        kladblok={save.kladblok !== false}
       />
       </ModusLader>
     );
@@ -1271,6 +1273,7 @@ export default function App() {
         onUitloggen={handleUitloggen}
         onBack={function() { setScreen("home"); }}
         onReset={handleReset}
+        onKladblok={function(aan) { upSave({ kladblok: !!aan }); }}
       />
     );
   }

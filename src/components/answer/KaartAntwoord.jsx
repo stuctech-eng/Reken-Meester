@@ -22,7 +22,7 @@ import { randPad, volgendeStap, vorigeStap, dichtsteStap, venster, begrens, ZOOM
 // Na het antwoord: het juiste gebied groen, een foute keuze rood; tikken kiest dan niets meer, zoomen en slepen blijven.
 // Rand (T3a, de spikkels): het vlak tekent alle ringen, de rand alleen de ringen van minstens 1 px2 op het scherm (beeld.js).
 //
-// Contract (AnswerArea): props vraag (met vraag.kaart = { kaart, laag, antwoordId, focus }), feedback, selected, disabled, onChoice.
+// Contract (AnswerArea): props vraag (met vraag.kaart = { kaart, laag, antwoordId, focus }), feedback, selected, disabled, onChoice, onderRand.
 // Met props.toon (benoemen, S1): alleen de kaart, met het gevraagde gebied oranje gemarkeerd, in een vaste hoogte (toonHoogte); geen
 // balk en geen knoppen behalve zoomen; tikken kiest niets. Het antwoord geeft de leerling onder de kaart (keuzes of tekstvak).
 
@@ -63,7 +63,8 @@ export default function KaartAntwoord(props) {
     if (!vakRef.current) return;
     if (toon) { S.maxH = toonHoogte(); return; }
     var top = vakRef.current.getBoundingClientRect().top, balk = balkRef.current ? balkRef.current.offsetHeight : 0;
-    S.maxH = Math.max(MIN_H, Math.floor(window.innerHeight - top - balk - BALK_RUIMTE));
+    // props.onderRand: wat onderaan het scherm bedekt is (de lip van het kladblok, plan K1); zonder: 0, zoals altijd
+    S.maxH = Math.max(MIN_H, Math.floor(window.innerHeight - (props.onderRand || 0) - top - balk - BALK_RUIMTE));
   }
   function zetZoom(z, cx, cy) {
     var w = v();

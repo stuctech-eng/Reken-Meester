@@ -7,7 +7,8 @@ import { SUBJECTS, getSkillOrder } from "../core/subjects.js";
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
-export default function SettingsScreen({ save, opslag, account, onMaak, onInlog, onVergeten, onUitloggen, onBack, onReset }) {
+// onKladblok (optioneel, plan K1): schakelaar "Kladblok tonen" (standaard aan; save.kladblok === false is uit)
+export default function SettingsScreen({ save, opslag, account, onMaak, onInlog, onVergeten, onUitloggen, onBack, onReset, onKladblok }) {
   var uitFoutState = useState(null);
   var uitFout      = uitFoutState[0];
   var setUitFout   = uitFoutState[1];
@@ -68,6 +69,27 @@ export default function SettingsScreen({ save, opslag, account, onMaak, onInlog,
         </div>
 
         {/* Statistieken */}
+        {/* Oefenen (plan K1): het kladblok onderaan het oefenscherm */}
+        {onKladblok && (
+          <Fragment>
+            <SectionLabel style={{ marginTop: 4 }}>{"OEFENEN"}</SectionLabel>
+            <div style={{
+              background: A.bgCard,
+              border: "1.5px solid " + A.border,
+              borderRadius: A.r16,
+              padding: "12px 18px",
+              boxShadow: A.shadow,
+            }}>
+              <Schakelaar
+                label={"Kladblok tonen"}
+                uitleg={"Onderaan het oefenscherm om op te rekenen. Telt niet mee."}
+                aan={save.kladblok !== false}
+                onChange={onKladblok}
+              />
+            </div>
+          </Fragment>
+        )}
+
         <SectionLabel style={{ marginTop: 4 }}>{"STATISTIEKEN"}</SectionLabel>
         <div style={{
           background: A.bgCard,
@@ -257,6 +279,56 @@ export default function SettingsScreen({ save, opslag, account, onMaak, onInlog,
 
       </div>
     </Screen>
+  );
+}
+
+function Schakelaar({ label, uitleg, aan, onChange }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={aan}
+      onClick={function() { onChange(!aan); }}
+      style={{
+        width: "100%",
+        minHeight: 44,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: 0,
+        background: "none",
+        border: "none",
+        textAlign: "left",
+        fontFamily: "inherit",
+        cursor: "pointer",
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: T.sm, color: A.text, fontWeight: 800 }}>{label}</span>
+        {uitleg && <span style={{ display: "block", fontSize: T.xs, color: A.textSoft, fontWeight: 600, marginTop: 2, lineHeight: 1.4 }}>{uitleg}</span>}
+      </span>
+      <span aria-hidden="true" style={{
+        width: 51,
+        height: 31,
+        borderRadius: 999,
+        background: aan ? A.primary : A.border,
+        position: "relative",
+        flexShrink: 0,
+        transition: "background 0.2s",
+      }}>
+        <span style={{
+          position: "absolute",
+          top: 2,
+          left: aan ? 22 : 2,
+          width: 27,
+          height: 27,
+          borderRadius: 999,
+          background: "#ffffff",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+          transition: "left 0.2s",
+        }} />
+      </span>
+    </button>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import { Screen, ProgressBar } from "../components/UI.jsx";
 import { A, T } from "../styles/tokens.js";
 import { getSkill, getNextSkill, getSubject, getSkillOrder } from "../core/subjects.js";
@@ -11,6 +11,11 @@ import { resolveInput } from "../core/inputResolve.js";
 import { gradeTyped } from "../core/grading.js";
 import TheorieFiguur, { splitsTheorie } from "../components/TheorieFiguur.jsx";
 import VraagFiguur, { bekendeVraagFiguur, heeftOnderschrift, VF_ONDER_H } from "../components/VraagFiguur.jsx";
+import BottomSheet from "../components/BottomSheet.jsx";
+import { KLADBLOK_LIP_H, veiligeZoneOnder, kladblokRand } from "../components/kladblokRand.js";
+
+// Het kladblok (plan K1): pas geladen als de leerling het voor het eerst opent
+var Kladblok = lazy(function() { return import("../components/Kladblok.jsx"); });
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
@@ -52,12 +57,13 @@ var COLUMN_LINE_RE = /^[\u2212\u00d7+:-]?\s?[\d.,]+$/;
 var COMPACT_MAX_H = 740;
 var TINY_MAX_H    = 600;
 
-function isCompactHeight() {
-  return typeof window !== "undefined" && window.innerHeight < COMPACT_MAX_H;
+// rand: wat onderaan bedekt is (de lip van het kladblok); zonder kladblok 0, zoals altijd
+function isCompactHeight(rand) {
+  return typeof window !== "undefined" && window.innerHeight - (rand || 0) < COMPACT_MAX_H;
 }
 
-function isTinyHeight() {
-  return typeof window !== "undefined" && window.innerHeight < TINY_MAX_H;
+function isTinyHeight(rand) {
+  return typeof window !== "undefined" && window.innerHeight - (rand || 0) < TINY_MAX_H;
 }
 
 function goodNeeded(sessionCorrect, sessionTotal) {
@@ -75,8 +81,11 @@ function goodNeeded(sessionCorrect, sessionTotal) {
 // terugval; App slaat het resultaat niet op.
 // answerMode (optioneel): "typen" = antwoord intypen met het cijferblok, waar dat kan (zie
 // answerCheck.js); anders (ook zonder waarde) de vier keuzes zoals altijd.
-export default function PracticeScreen({ subjectId, level, skillStats, onBack, onFinish, autoNextLabel, onAutoNext, onProgress, fixedSkillId, answerMode }) {
+// kladblok (optioneel, plan K1): true = onderaan de lip "Kladblok" (instelling, standaard aan). Alles wat het oefenscherm
+// meet, houdt dan rekening met de lip; zonder kladblok verandert er niets.
+export default function PracticeScreen({ subjectId, level, skillStats, onBack, onFinish, autoNextLabel, onAutoNext, onProgress, fixedSkillId, answerMode, kladblok }) {
   var skillOrder = getSkillOrder(subjectId);
+  var lipH = kladblok ? KLADBLOK_LIP_H : 0;
 
   // ── Compacte stand ────────────────────────────────────────────
   // Op een laag scherm (iPhone SE/8, of Safari met adresbalk) worden witruimte, knoppen en
@@ -85,15 +94,15 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   // in- en uitklappen van de adresbalk (resize).
   // Extra compact (onder TINY_MAX_H: iPhone SE in Safari met adresbalk, of met weergavezoom):
   // nog iets kleiner, zodat ook lange vragen met de knoppen in beeld passen.
-  var compactState = useState(isCompactHeight);
+  var compactState = useState(function() { return isCompactHeight(lipH); });
   var compact      = compactState[0];
   var setCompact   = compactState[1];
-  var tinyState    = useState(isTinyHeight);
+  var tinyState    = useState(function() { return isTinyHeight(lipH); });
   var tiny         = tinyState[0];
   var setTiny      = tinyState[1];
 
   useEffect(function() {
-    function check() { setCompact(isCompactHeight()); setTiny(isTinyHeight()); }
+    function check() { setCompact(isCompactHeight(lipH)); setTiny(isTinyHeight(lipH)); }
     check();
     window.addEventListener("resize", check);
     window.addEventListener("orientationchange", check);
@@ -189,6 +198,23 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   var helpState   = useState(false);
   var helpOpen    = helpState[0];
   var setHelpOpen = helpState[1];
+
+  // Kladblok (plan K1): open of dicht, en of het bij deze vraag al open is geweest (dan blijft het geladen, met wat erop
+  // staat). Bij elke nieuwe vraag weer dicht en leeg.
+  var klOpenState = useState(false), klOpen = klOpenState[0], setKlOpen = klOpenState[1];
+  var klOoitState = useState(false), klOoit = klOoitState[0], setKlOoit = klOoitState[1];
+  // De hoogte als het open is: tot net onder de vraagkaart, zodat de vraag in beeld blijft (tussen 320 en 560 px)
+  var klHState = useState(360), klHoogte = klHState[0], setKlHoogte = klHState[1];
+  useEffect(function() { setKlOpen(false); setKlOoit(false); }, [vraagNr]);
+  function zetKladblok(v) {
+    if (v) {
+      var kaart = qRef.current && qRef.current.parentElement;
+      var onder = kaart ? kaart.getBoundingClientRect().bottom : window.innerHeight / 2;
+      setKlHoogte(Math.max(320, Math.min(560, Math.floor(window.innerHeight - onder - 8))));
+      setKlOoit(true);
+    }
+    setKlOpen(v);
+  }
 
   // theorieOpen: de theorie in het 💡-venster (alleen bij een vaardigheid met theorie); bij elke
   // nieuwe vraag weer dicht
@@ -692,7 +718,7 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
     if (!wrap) return undefined;
     var ok = wrap.querySelector("[aria-label='Controleer']");
     if (!ok) return undefined;
-    var over = ok.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+    var over = ok.getBoundingClientRect().bottom + window.scrollY - (window.innerHeight - kladblokRand(kladblok));
     if (over <= 0.5) return undefined;
     if (typeFit) { setTypeFit("kiezen"); return undefined; }
     var need = Math.ceil(over);
@@ -734,14 +760,10 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
     if (typeAllowed && typeFit !== "kiezen") {
       var ok = wrap.querySelector("[aria-label='Controleer']");
       // Het cijferblok past nog niet: de meting van typeFit is nog bezig, daarna opnieuw
-      if (ok && ok.getBoundingClientRect().bottom + window.scrollY - window.innerHeight > 0.5) return undefined;
+      if (ok && ok.getBoundingClientRect().bottom + window.scrollY - (window.innerHeight - kladblokRand(kladblok)) > 0.5) return undefined;
     }
-    var proef = document.createElement("div");
-    proef.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom, 0px)";
-    document.body.appendChild(proef);
-    var veilig = parseFloat(window.getComputedStyle(proef).paddingBottom) || 0;
-    document.body.removeChild(proef);
-    var vrij = window.innerHeight - veilig - (wrap.getBoundingClientRect().bottom + window.scrollY);
+    var veilig = veiligeZoneOnder();
+    var vrij = window.innerHeight - veilig - lipH - (wrap.getBoundingClientRect().bottom + window.scrollY);
     // Na het antwoorden komt er een regel in de vraagkaart ("✓ Goed zo!" of "✖ Antwoord: …"); die ruimte
     // houden we vrij, zodat het antwoord ook daarna in beeld blijft. Gemeten met een onzichtbare proefregel
     // in dezelfde opmaak, in de kaart zelf (vóór het tekenen weer weg).
@@ -1058,6 +1080,7 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
           onSubmitBreuk={handleBreukSubmit}
           breukKey={"vraag-" + vraagNr}
           formuleEenRegel={subjectId === "wiskunde_algebra" || subjectId === "wiskunde_algebra2" || subjectId === "wiskunde_functies"}
+          onderRand={kladblok ? kladblokRand(true) : 0}
         />
 
         {/* Uitlegkaart — verschijnt na fout, blijft tot "Volgende vraag" */}
@@ -1403,6 +1426,33 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
             </button>
           </div>
         </div>
+      )}
+
+      {/* Kladblok (plan K1): onderaan de lip; omhoog geschoven (of getikt) bedekt het de onderste helft, zodat de vraag in
+          beeld blijft. Ruimte eronder, zodat de pagina niet onder de lip verdwijnt. */}
+      {kladblok && (
+        <div aria-hidden="true" style={{ height: "calc(" + KLADBLOK_LIP_H + "px + env(safe-area-inset-bottom, 0px))", flexShrink: 0 }} />
+      )}
+      {kladblok && (
+        <BottomSheet
+          tipText={"Kladblok"}
+          icoon={"✏️"}
+          tipKleur={A.primary}
+          peekH={KLADBLOK_LIP_H}
+          fullH={klHoogte + "px"}
+          veiligeRand={true}
+          backdrop={false}
+          sleepAlleenBalk={true}
+          open={klOpen}
+          onOpenChange={zetKladblok}
+          ariaLabel={"Kladblok"}
+        >
+          {klOoit && (
+            <Suspense fallback={<div role="status" style={{ padding: 16, textAlign: "center", fontWeight: 800 }}>{"Kladblok laden…"}</div>}>
+              <Kladblok key={"kladblok-" + vraagNr} vraag={currentQuestion.question} hoogte={klHoogte} onKlaar={function() { setKlOpen(false); }} />
+            </Suspense>
+          )}
+        </BottomSheet>
       )}
 
       <style>
