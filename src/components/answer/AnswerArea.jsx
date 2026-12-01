@@ -32,7 +32,6 @@ var KaartAntwoord = lazy(function() { return import("./KaartAntwoord.jsx"); });
 //   - props: vraag, size (normal / compact / tiny), fit, feedback, selected, disabled,
 //     inputConfig (bijvoorbeeld allowNegative: tekentoets in het antwoordvak),
 //     formuleEenRegel (keuzes: formules op één regel als dat past; alleen Algebra, Algebra 2 en Functies).
-//   - onderRand (alleen de kaart): wat onderaan het scherm bedekt is (de lip van het kladblok, plan K1), in px.
 // Benoemen met de kaart (Topografie, S1): vraag.kaart met stand "toon" zet de kaart als figuur boven de invoer (keuzes of tekstvak),
 // met het gebied gemarkeerd; tikken op de kaart kiest daar niets. Een vaste hoogte (toonHoogte), ook tijdens het laden.
 var AnswerArea = forwardRef(function AnswerArea(props, ref) {
@@ -63,7 +62,7 @@ function antwoordInvoer(props, ref) {
     return (
       <KaartGrens>
         <Suspense fallback={<div role="status" style={{ padding: 16, textAlign: "center", fontWeight: 800 }}>{"Kaart laden…"}</div>}>
-          <KaartAntwoord key={props.breukKey} vraag={props.vraag} feedback={props.feedback} selected={props.selected} disabled={props.disabled} onChoice={props.onChoice} onderRand={props.onderRand} />
+          <KaartAntwoord key={props.breukKey} vraag={props.vraag} feedback={props.feedback} selected={props.selected} disabled={props.disabled} onChoice={props.onChoice} />
         </Suspense>
       </KaartGrens>
     );
