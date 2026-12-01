@@ -681,7 +681,10 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   // Tekstvraag (vraag.tekstVraag, alleen Meetkunde): een hele zin; kleinere letter, zodat de vraag en het
   // cijferblok op het scherm passen. Andere vragen hebben dit veld niet en blijven precies gelijk.
   var isTekstVraag = !!currentQuestion.tekstVraag && !isMultiLineQuestion;
-  var qBase      = isTekstVraag ? (tiny ? 20 : compact ? 22 : 26) : isMultiLineQuestion ? (tiny ? 32 : compact ? 36 : 44) : (tiny ? 40 : compact ? 48 : 60);
+  // Aanwijzen op de kaart (Topografie): een lagere vraagkaart met kleinere tekst, zodat de kaart (het antwoord) hoger wordt
+  // en de doelen groter (Dick 01-12-2026). Andere vragen: ongewijzigd.
+  var kaartVraag = invoerSoort === "kaart";
+  var qBase      = isTekstVraag ? (kaartVraag ? (tiny ? 18 : compact ? 20 : 22) : tiny ? 20 : compact ? 22 : 26) : isMultiLineQuestion ? (tiny ? 32 : compact ? 36 : 44) : (tiny ? 40 : compact ? 48 : 60);
 
   useLayoutEffect(function() {
     var el = qRef.current;
@@ -930,7 +933,7 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
         display: "flex",
         flexDirection: "column",
         padding: tiny ? "8px 12px 16px" : compact ? "12px 16px 20px" : "20px 20px 32px",
-        gap: tiny ? 8 : compact ? 10 : 16,
+        gap: kaartVraag ? (tiny ? 8 : 10) : tiny ? 8 : compact ? 10 : 16,
         overflowY: "auto",
         WebkitOverflowScrolling: "touch",
       }}>
@@ -959,7 +962,7 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
         } : {
           background: A.bgCard,
           borderRadius: A.r20,
-          padding: tiny ? "14px 12px 12px" : compact ? "20px 16px 18px" : "36px 24px 28px",
+          padding: kaartVraag ? (tiny ? "10px 12px" : "12px 16px") : tiny ? "14px 12px 12px" : compact ? "20px 16px 18px" : "36px 24px 28px",
           textAlign: "center",
           boxShadow: A.shadowMd,
           border: "2px solid " + (
@@ -989,7 +992,7 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
               color: A.primary,
               letterSpacing: 1.2,
               textTransform: "uppercase",
-              marginBottom: tiny ? 4 : compact ? 8 : 14,
+              marginBottom: kaartVraag ? 4 : tiny ? 4 : compact ? 8 : 14,
               opacity: 0.7,
             }}>
               {currentSkill.strategy}
@@ -1022,6 +1025,11 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
             fontWeight: 800,
             color: A.text,
             lineHeight: 1.3,
+            // Aanwijzen: altijd minstens twee regels hoog, zodat de kaart bij elke vraag even hoog is (hetzelfde beginbeeld)
+            minHeight: kaartVraag ? Math.ceil(2 * 1.3 * qBase) : undefined,
+            display: kaartVraag ? "flex" : undefined,
+            alignItems: kaartVraag ? "center" : undefined,
+            justifyContent: kaartVraag ? "center" : undefined,
           } : {
             fontSize: qFont || 60,
             fontWeight: 900,
