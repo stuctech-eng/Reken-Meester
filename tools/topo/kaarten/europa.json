@@ -1,6 +1,6 @@
 {
   "id": "europa",
-  "toelichting": "Kaart Europa: een kaart met alle 50 landen van Europa (T1), met startbeelden per regio (besluit Claude 19-11-2026, na de iPhone-proef: een Europa in plaats van regiokaarten). Een doel met een startbeeld opent daar ingezoomd; de tikbaarheid wordt gemeten vanaf het startbeeld. Geen namen of tekst. Plan E1 (01-12-2026): de grenzen volgens het standpunt van Nederland (ne_10m_admin_0_countries_nld: de Krim en Donetsk bij Oekraine, Noord-Cyprus bij Cyprus; Kosovo een eigen vlak in de achtergrond, geen item) en de kaart tot 68 graden oost (het hele Oeralgebergte). Plan E1-2 (01-12-2026): de zes stukken van de grens van Europa en Azie (E1-b) als lagen: de Kaspische Zee, de Zwarte Zee en de Bosporus en Dardanellen (vlak, Natural Earth), de rivier de Oeral (lijn, Natural Earth) en de waterscheidingen van de Oeral en de Kaukasus (lijn, HydroBASINS).",
+  "toelichting": "Kaart Europa: een kaart met alle 50 landen van Europa (T1), met startbeelden per regio (besluit Claude 19-11-2026, na de iPhone-proef: een Europa in plaats van regiokaarten). Een doel met een startbeeld opent daar ingezoomd; de tikbaarheid wordt gemeten vanaf het startbeeld. Geen namen of tekst. Plan E1 (01-12-2026): de grenzen volgens het standpunt van Nederland (ne_10m_admin_0_countries_nld: de Krim en Donetsk bij Oekraine, Noord-Cyprus bij Cyprus; Kosovo een eigen vlak in de achtergrond, geen item) en de kaart tot 68 graden oost (het hele Oeralgebergte). Plan E1-2 (01-12-2026): de zes stukken van de grens van Europa en Azie (E1-b) als lagen: de Kaspische Zee, de Zwarte Zee en de Bosporus en Dardanellen (vlak, Natural Earth), de rivier de Oeral (lijn, Natural Earth) en de waterscheidingen van de Oeral en de Kaukasus (lijn, HydroBASINS). E1 (01-12-2026): met de kaart tot 68 graden oost waren Nederland, Tsjechie en Italie vanaf de hele kaart niet meer binnen x4 tikbaar (428 px); daarom een vijfde startbeeld (midden) voor die drie (besluit Claude 01-12-2026).",
   "neLanden": "ne_10m_admin_0_countries_nld.geojson",
   "projectie": {
     "naam": "azimuthalEqualArea",
@@ -199,6 +199,22 @@
         "SMR",
         "SVK",
         "VAT"
+      ]
+    },
+    {
+      "id": "midden",
+      "lon": [
+        3.0,
+        19.5
+      ],
+      "lat": [
+        36.0,
+        54.0
+      ],
+      "doelen": [
+        "CZE",
+        "ITA",
+        "NLD"
       ]
     },
     {
