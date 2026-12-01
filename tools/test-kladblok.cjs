@@ -11,7 +11,7 @@
 //   - keer (25 × 32): de getallen staan er rechts uitgelijnd in, met tussenrijen en "samen"; typen gaat van rechts naar links;
 //   - kolomsom aftrekken: de getallen onder elkaar; Vrij: typen gaat van links naar rechts, met tekens; Wissen maakt leeg;
 //   - Klaar sluit; bij de volgende vraag is het kladblok weer dicht en leeg;
-//   - aanwijzen op de kaart (Topografie): geen kladblok (de kaart heeft de hele hoogte nodig); benoemen wel;
+//   - Topografie: geen kladblok (aanwijzen en benoemen; Dick 01-12-2026);
 //   - de instelling "Kladblok tonen" (standaard aan): uit = geen lip, ook na opnieuw laden; weer aan = lip terug;
 //   - geen fout van de pagina.
 
@@ -179,7 +179,7 @@ var MATEN = [[320, 568], [375, 667], [428, 746]];
   eis((await lip(s)) !== null, "weer aan: het kladblok terug");
   await s.close();
 
-  // 6 aanwijzen op de kaart (Topografie): geen kladblok; benoemen wel
+  // 6 Topografie: geen kladblok (aanwijzen en benoemen)
   var t = await nieuw(URL, 428, 746);
   await t.getByText(/Topografie/).first().click(); await t.waitForTimeout(200);
   await t.getByText(/Nederland en België/).first().click(); await t.waitForTimeout(300);
@@ -189,7 +189,7 @@ var MATEN = [[320, 568], [375, 667], [428, 746]];
   await t.getByText(/Topografie/).first().click(); await t.waitForTimeout(200);
   await t.getByText(/Nederland en België/).first().click(); await t.waitForTimeout(300);
   await t.getByText("Provincies benoemen", { exact: true }).click(); await t.waitForTimeout(2500);
-  eis((await lip(t)) !== null, "benoemen (Topografie): wel het kladblok");
+  eis((await lip(t)) === null, "benoemen (Topografie): ook geen kladblok");
   await t.close();
 
   eis(paginaFouten.length === 0, "geen fout van de pagina (" + paginaFouten.join(" | ") + ")");

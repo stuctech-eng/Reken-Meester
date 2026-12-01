@@ -649,9 +649,10 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   var typeMode    = typeAllowed && typeFit !== "kiezen";
   // De invoer van deze vraag zoals de leerling hem ziet (ook voor het kennisitem, plan T4 par. 3)
   var invoerSoort = inputInfo.inputType === "kaart" ? "kaart" : typeMode ? inputInfo.inputType : "choice";
-  // Kladblok (plan K1): niet bij aanwijzen op de kaart (Topografie); daar heeft de kaart de hele hoogte nodig (heel de vraagset in
-  // beeld, plan T3) en valt er niets uit te rekenen
-  var metKladblok = !!kladblok && invoerSoort !== "kaart";
+  // Kladblok (plan K1): niet bij Topografie (een modus met kaarten): daar valt niets uit te rekenen (Dick 01-12-2026), en bij
+  // aanwijzen heeft de kaart de hele hoogte nodig
+  var topoModus = !!(getSubject(subjectId) && getSubject(subjectId).kaarten);
+  var metKladblok = !!kladblok && !topoModus && invoerSoort !== "kaart";
   var lipH = metKladblok ? KLADBLOK_LIP_H : 0;
   var kpBase      = KEYPAD_SIZES[tiny ? "tiny" : compact ? "compact" : "normal"];
   var kpSize      = (typeFit && typeFit !== "kiezen") ? typeFit : kpBase;
