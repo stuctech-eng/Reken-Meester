@@ -13,6 +13,8 @@
 //              zijn namen. Zonder Typen (of zonder o.typen) is het kiezen.
 //   keuzeIds   T5c-3 (nb23, optioneel): de foute keuzes komen uit deze items in plaats van uit de laag (de vier grensgebieden
 //              staan elk in een andere laag); alleen kiezen
+//   startZoom  E1-3 (eu01, optioneel): de kaart begint op deze zoomstap, met het gemarkeerde gebied in het midden; zo kan de
+//              leerling meteen slepen (op de kleine wereldkaart past bij x1 alles en valt er niets te slepen; Dick 01-12-2026)
 
 import { shuffle } from "../../skills/helpers.js";
 import { vraagIds, alleenVan, beginbeeld } from "./wijs-aan.js";
@@ -33,6 +35,7 @@ export function maakBenoem(bron) {
       smallChoices: true,
       kaart: { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids), stand: "toon" },
     };
+    if (o.startZoom) q.kaart.startZoom = o.startZoom;
     // o.alleenTypen (T5a, nb24, Meesterschap): altijd typen, ook als de modus op Kiezen staat (het oefenscherm, alleenTypen)
     if (o.alleenTypen) q.alleenTypen = true;
     if (o.typen || o.alleenTypen) {

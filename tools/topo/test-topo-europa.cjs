@@ -4,7 +4,8 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/topo/test-topo-europa.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - het modusscherm Europa: elf vaardigheden (eu01 tot en met eu11); het laadt de kaart Europa en niet die van Nederland en Belgie;
-//   - eu01: 19 vragen, waaronder Welk werelddeel is oranje (de kleine wereldkaart, E1-3);
+//   - eu01: 19 vragen, waaronder Welk werelddeel is oranje (de kleine wereldkaart, E1-3): begint op x2 met het werelddeel in beeld,
+//     en slepen verschuift het beeld in beide richtingen;
 //   - per vaardigheid (los oefenen, 390 x 844): 12 vragen, elk goed beantwoord (aanwijzen, ook een lijn; kiezen); na elk antwoord "Goed zo";
 //     het beginbeeld van een aanwijsvraag toont de hele vraagset; bij West-Europa en de kleine staten ingezoomd (groter dan x1);
 //   - op 320 x 568: de kleine staten, 7 vragen goed, en de knop "Dit is mijn antwoord" in beeld;
@@ -96,7 +97,19 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
     // eu01: alle 19 combinaties (de werelddeelvraag en de grens; E1-3)
     var aantal = naam === "De kleine staten" ? 7 : naam === "De grens van Europa" ? 19 : 12, werelddeel = 0;
     for (var i = 0; i < aantal; i++) {
-      if (/^Welk werelddeel is oranje\?$/.test(await vraagTekst(p))) { werelddeel++; if (MAP && werelddeel === 1) await p.screenshot({ path: MAP + "/eu-werelddeel.png" }); }
+      if (/^Welk werelddeel is oranje\?$/.test(await vraagTekst(p))) {
+        werelddeel++; if (MAP && werelddeel === 1) await p.screenshot({ path: MAP + "/eu-werelddeel.png" });
+        // de wereldkaart begint op x2 met het oranje werelddeel in het midden, en slepen verschuift het beeld (Dick 01-12-2026)
+        var wb = await p.evaluate(function() { var h = window.__TOPO_APP, v = h.venster(), d = h.doelen.filter(function(x) { return x.id === h.antwoordId; })[0]; return { zoom: document.querySelector("svg[aria-label^='Kaart']").getAttribute("aria-label"), inBeeld: d.mx >= v.x && d.mx <= v.x + v.w && d.my >= v.y && d.my <= v.y + v.h, v: v }; });
+        var sr = await p.evaluate(function() { var r = document.querySelector("svg[aria-label^='Kaart']").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+        var dxs = wb.v.x > 250 ? 100 : -100, dys = wb.v.y > 10 ? 40 : -40;
+        await p.mouse.move(sr[0], sr[1]); await p.mouse.down(); await p.mouse.move(sr[0] + dxs, sr[1] + dys, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(250);
+        var nv = await p.evaluate(function() { return window.__TOPO_APP.venster(); });
+        if (werelddeel === 1) {
+          eis(wb.zoom === "Kaart, zoom 2" && wb.inBeeld, naam + ": de wereldkaart begint op x2 met het oranje werelddeel in beeld (" + wb.zoom + ")");
+          eis(Math.abs(nv.x - wb.v.x) > 1 && Math.abs(nv.y - wb.v.y) > 1, naam + ": slepen op de wereldkaart, links-rechts en boven-onder (" + JSON.stringify(wb.v) + " naar " + JSON.stringify(nv) + ")");
+        }
+      }
       var r = await beantwoord(p);
       if (r.goed) goed++; else mis.push(r.tekst + " (" + (r.antwoord || "") + ")");
       if (r.kaart) { zooms.push(r.zoom); if (!r.inBeeld) buiten.push(r.tekst); }

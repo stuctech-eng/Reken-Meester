@@ -91,6 +91,8 @@ export default function KaartAntwoord(props) {
         ZOOMSTAPPEN.forEach(function(z) { var wz = venster(K, z, 0, 0, breedte(), S.maxH); if ((fz[2] - fz[0]) <= wz.w * 0.95 && (fz[3] - fz[1]) <= wz.h * 0.95) S.zoom = z; });
         if (S.zoom !== 1) setZoomNu(S.zoom);
       }
+      // Met spec.startZoom (E1-3, benoemen op de wereldkaart): deze zoomstap, met het gemarkeerde gebied in het midden (hieronder)
+      if (spec.startZoom) { S.zoom = spec.startZoom; setZoomNu(S.zoom); }
       var w0 = v(), f = spec.focus;
       var cx = f ? (f[0] + f[2]) / 2 : K.breedte / 2, cy = f ? (f[1] + f[3]) / 2 : K.hoogte / 2;
       S.ox = cx - w0.w / 2; S.oy = cy - w0.h / 2; S.begonnen = true;
@@ -101,7 +103,7 @@ export default function KaartAntwoord(props) {
         if (dt.soort === "lijn") { var rr = dt.ringen[0], mid = rr[Math.floor(rr.length / 2)]; tx = mid[0]; ty = mid[1]; }
         // met een marge van MARGE_TOON schermpixels tot de rand: een stip op de rand staat anders half buiten beeld (Dick, 25-11-2026)
         var nb = begrens(K, v()), m = MARGE_TOON * w0.w / breedte();
-        if (tx < nb.x + m || tx > nb.x + nb.w - m || ty < nb.y + m || ty > nb.y + nb.h - m) { S.ox = tx - w0.w / 2; S.oy = ty - w0.h / 2; }
+        if (spec.startZoom || tx < nb.x + m || tx > nb.x + nb.w - m || ty < nb.y + m || ty > nb.y + nb.h - m) { S.ox = tx - w0.w / 2; S.oy = ty - w0.h / 2; }
       }
     }
     zetBegrensd();
