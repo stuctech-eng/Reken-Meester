@@ -31,6 +31,7 @@ import { maakDoelen } from "./kaart/tikregel.js";
 import { ringDelen } from "./kaart/beeld.js";
 import { HOOFDSTEDEN_NLBE } from "./afgeleid/hoofdsteden-nlbe.js";
 import { LIGGING_NLBE } from "./afgeleid/ligging-nlbe.js";
+import { LIGGING_EUROPA, LIGGING_EUROPA_BRON } from "./afgeleid/europa-ligging.js";
 import { GRENSGEMEENTEN_NL } from "./afgeleid/grensgemeenten-nl.js";
 import { GRENSGEBIEDEN_NLBE } from "./afgeleid/grensgebieden-nlbe.js";
 import { WATER_STEDEN_NL, WATER_TWIJFEL_NL } from "./afgeleid/water-steden-nl.js";
@@ -52,6 +53,12 @@ import { deckPick } from "../skills/flow.js";
 var KB = {};
 [LANDEN, STEDEN, PROVINCIES, GEWESTEN, STEDEN_BE, WATER_NLBE, EILANDEN_NL, TAALGEBIEDEN, GEMEENTEN_NL, STREKEN_NL, GRENSGEBIEDEN, KONINKRIJK, WATER_NL, PARKEN_NL, KANALEN_NL, PARKEN_BE, WATER_BE, STREKEN_BE, GEMEENSCHAPPEN_BE, STEDEN_EUROPA].forEach(function(lijst) {
   lijst.forEach(function(it) { if (it && it.id && it.naam) KB[it.id] = it; });
+});
+
+// E1 (eu11): het afgeleide feit inEuropa (europa, deels, azie) bij de landen van de modus Europa; bij twijfel niet vastgesteld
+LIGGING_EUROPA.forEach(function(x) {
+  var it = KB[x.id];
+  if (it) it.feiten.inEuropa = { waarde: x.waarde, azieDeel: x.azieDeel, herkomst: "afleiding", status: x.twijfel ? "twijfel" : "vastgesteld", bron: LIGGING_EUROPA_BRON };
 });
 
 export function item(id) { return KB[id] || null; }
@@ -217,7 +224,7 @@ export function onderdeelIds(o) {
   if (o.sjabloon === "niet-bij") return genoemdNietBij(BRON, o);
   if (o.sjabloon === "richting" || o.sjabloon === "afstand") return meetIds(o);
   if (o.sjabloon === "keten") return ketenIds(BRON, o);
-  if (o.sjabloon === "status") return vraagIds(laagInhoud(o.kaart, o.laag), o.prefix, o.zonder).filter(function(id) { return !!statusVan(BRON, o, id); });
+  if (o.sjabloon === "status") return vraagIds(laagInhoud(o.kaart, o.laag), o.prefix, o.zonder).filter(function(id) { return (!o.ids || o.ids.indexOf(id) >= 0) && !!statusVan(BRON, o, id); });
   return vraagIds(laagInhoud(o.kaart, o.laag), o.prefix, o.zonder, alleenVan(BRON, o));
 }
 

@@ -1,7 +1,8 @@
 // Sjabloon S13 status (plan T1 par. 1.5; plan T5c, nb21): de soort gebied binnen het Koninkrijk, gekozen uit vaste omschrijvingen.
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
-// Onderdeel: { sjabloon: "status", kaart, laag, prefix, zonder, omschrijving, extra, tekst }.
+// Onderdeel: { sjabloon: "status", kaart, laag, prefix, zonder, omschrijving, extra, tekst, feit }.
+//   feit          het feit met de waarde (standaard "status"); E1 (eu11): "inEuropa" (afgeleid/europa-ligging.js)
 //   omschrijving  per waarde van het feit status (kennisbank, met bron) de omschrijving die de leerling kiest, bijvoorbeeld
 //                 "openbaar lichaam" -> "een bijzondere gemeente van Nederland (openbaar lichaam)"
 //   extra         omschrijvingen die aantoonbaar voor geen enkel item van het onderdeel gelden (bijvoorbeeld "een provincie van
@@ -13,7 +14,7 @@
 import { shuffle } from "../../skills/helpers.js";
 
 export function statusVan(bron, o, id) {
-  var it = bron.item(id), f = it && it.feiten && it.feiten.status;
+  var it = bron.item(id), f = it && it.feiten && it.feiten[o.feit || "status"];
   if (!f || f.status !== "vastgesteld" || !o.omschrijving[f.waarde]) return null;
   return o.omschrijving[f.waarde];
 }

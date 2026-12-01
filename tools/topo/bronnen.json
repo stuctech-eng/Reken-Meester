@@ -177,9 +177,30 @@
     "gedownload": "2026-11-26",
     "opmerking": "door Dick op zijn iPhone gedownload (GeoPackage); 14 landbouwstreken met NAAM"
   },
+  "hydroBasins": {
+    "bron": "HYB",
+    "titel": "HydroBASINS v1c (Lehner en Grill 2013, Hydrological Processes 27(15): 2171-2186), Europa, niveaus 1 tot en met 12, standaard (zonder meren); https://www.hydrosheds.org/products/hydrobasins; licentie: vrij voor wetenschappelijk, educatief en commercieel gebruik, met bronvermelding",
+    "zip": { "bestand": "hybas_eu_lev01-12_v1c.zip", "sha256": "26e11e89c5b2dc5088bffff0bfaa5d8ff51e94143b1b576c9eba8b5ccbff7be8" },
+    "bestanden": {
+      "hybas_eu_lev06_v1c.shp": "f1281e17ee751fe6a03b63e04325041421c4d8d6ebae8cb853be563ae86129fd",
+      "hybas_eu_lev06_v1c.dbf": "ea5d7c4d356e905d5caa00e9758a8ffa88867d71e3276fce1ab6fdab3776c40f"
+    },
+    "opgehaald": "2026-12-01",
+    "opmerking": "door Dick geupload (de zip van de site van HydroSHEDS); voor de waterscheidingen van de Oeral en de Kaukasus (plan E1 par. 2, tools/topo/grens-europa.mjs)"
+  },
   "register": {
     "toelichting": "Register van de bron-ids (bouwplan T2b-2 fase 6.1 v1.9). Elk bron-id dat in een FEIT of afleiding voorkomt, staat hier expliciet; er wordt niets aangevuld. Bestanden met hun SHA-256; een webpagina heeft geen bestand en dus geen SHA.",
     "ids": {
+    "HYB": {
+      "titel": "HydroBASINS v1c, Europa, niveau 6",
+      "soort": [
+        "bestand"
+      ],
+      "bestanden": {
+        "hybas_eu_lev06_v1c.shp": "f1281e17ee751fe6a03b63e04325041421c4d8d6ebae8cb853be563ae86129fd",
+        "hybas_eu_lev06_v1c.dbf": "ea5d7c4d356e905d5caa00e9758a8ffa88867d71e3276fce1ab6fdab3776c40f"
+      }
+    },
       "TU": {
         "titel": "Taalunie, Buitenlandse aardrijkskundige namen",
         "soort": [

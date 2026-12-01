@@ -1,7 +1,7 @@
-// Tests voor de modus Europa, deel E1-1 (plan E1). Alleen bouwomgeving, niet in de app.
+// Tests voor de modus Europa, plan E1 (deel E1-1 en eu11). Alleen bouwomgeving, niet in de app.
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
-// Gebruik (vanuit de hoofdmap van de repo): node tools/topo/test-topo-europa.mjs [map met de Natural Earth-bestanden]
+// Gebruik (vanuit de hoofdmap van de repo): node tools/topo/test-topo-europa.mjs [map met de Natural Earth-bestanden] [map met HydroBASINS]
 // - de regio's: de landen per regio zijn precies de groepen van M49 (items/landen.js); samen 44; de kleine staten zijn er 7;
 // - de kaart Europa: 50 landen als doel (de 44 en de 6 grensgevallen), Kosovo als achtergrond en geen doel, en geen Noord-Cyprus,
 //   Krim of ander gebied als eigen vlak; met de NE-map ook: het standpunt van Nederland (Simferopol en Donetsk in Oekraine, Kyrenia
@@ -11,7 +11,10 @@
 // - per vaardigheid: elke combinatie (onderdeel, item) geeft een vraag; het antwoord staat in de keuzes; de keuzes zijn verschillend;
 //   minCorrect is het aantal combinaties; geen Nederland in eu07; geen kleine staat in eu02 tot en met eu05;
 // - aanwijzen begint ingezoomd (inzoomen), met dezelfde focus bij elke vraag van een onderdeel;
-// - mutanten: een verkeerde regio en een hoofdstad in het verkeerde land worden gevangen.
+// - mutanten: een verkeerde regio en een hoofdstad in het verkeerde land worden gevangen;
+// - eu11: de ligging (geheel of deels in Europa) is de verwachte tabel van plan E1 par. 2.2; de andere 43 landen geheel in Europa;
+//   geen twijfel; byte-gelijk opnieuw te maken (met beide mappen); de punten op zee van het vlak Azie liggen op zee (in geen land);
+//   een mutant (Georgie geheel in Azie) wordt gevangen.
 
 import fs from "fs";
 import os from "os";
@@ -20,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "url";
 
 var HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HIER, "..", "..");
 function laad(p) { return import(pathToFileURL(path.join(ROOT, p)).href); }
-var NE = process.argv[2] || null;
+var NE = process.argv[2] || null, HYB = process.argv[3] || null;
 var n = 0, fouten = [];
 function eis(ok, t) { n++; if (!ok) fouten.push(t); }
 
@@ -79,7 +82,7 @@ V.TOPO_EUROPA_DEFS.forEach(function(def) {
   combos.forEach(function(c) {
     var o = def.onderdelen[c.o], q;
     try { q = D.maakMet(def, o, c.id); } catch (e) { slecht.push(c.id + ": " + e.message); return; }
-    if (q.choices.indexOf(q.answer) < 0 || new Set(q.choices).size !== q.choices.length || q.choices.length < 4) slecht.push(c.id + ": keuzes " + q.choices.join("/"));
+    if (q.choices.indexOf(q.answer) < 0 || new Set(q.choices).size !== q.choices.length || q.choices.length < (o.sjabloon === "status" ? 3 : 4)) slecht.push(c.id + ": keuzes " + q.choices.join("/"));
     if (q.kaart && o.sjabloon === "wijs-aan") { if (!q.kaart.inzoomen) slecht.push(c.id + ": niet inzoomen"); focus[c.o] = focus[c.o] || JSON.stringify(q.kaart.focus); if (focus[c.o] !== JSON.stringify(q.kaart.focus)) slecht.push(c.id + ": andere focus"); }
   });
   eis(slecht.length === 0, def.id + ": elke combinatie geeft een goede vraag (" + slecht.slice(0, 5).join("; ") + ")");
@@ -88,6 +91,28 @@ V.TOPO_EUROPA_DEFS.forEach(function(def) {
 var eu07 = V.TOPO_EUROPA_DEFS.filter(function(d) { return d.id === "eu07"; })[0];
 eis(D.combinaties(eu07).every(function(c) { return c.id !== "NLD" && c.id !== "stad-nl-amsterdam"; }), "eu07: geen Nederland");
 eis(["eu02", "eu03", "eu04", "eu05"].every(function(id) { var d = V.TOPO_EUROPA_DEFS.filter(function(x) { return x.id === id; })[0]; return D.combinaties(d).every(function(c) { return V.KLEINE_STATEN.indexOf(c.id) < 0; }); }), "eu02 tot en met eu05: geen kleine staat");
+
+// eu11
+var LG = await laad("src/core/topo/afgeleid/europa-ligging.js");
+var VERWACHT = { RUS: "deels", KAZ: "deels", TUR: "deels", GEO: "deels", AZE: "deels", ARM: "azie", CYP: "azie" };
+function controleerLigging(lijst) { return lijst.filter(function(x) { return x.waarde !== (VERWACHT[x.id] || "europa"); }).map(function(x) { return x.id + " " + x.waarde; }); }
+eis(LG.LIGGING_EUROPA.length === 50 && controleerLigging(LG.LIGGING_EUROPA).length === 0, "eu11: de ligging is de tabel van plan E1 par. 2.2 (" + controleerLigging(LG.LIGGING_EUROPA).join(", ") + ")");
+eis(LG.LIGGING_EUROPA.every(function(x) { return !x.twijfel; }), "eu11: geen twijfel");
+var lm = JSON.parse(JSON.stringify(LG.LIGGING_EUROPA)); lm.filter(function(x) { return x.id === "GEO"; })[0].waarde = "azie";
+eis(controleerLigging(lm).length === 1, "mutant: Georgie geheel in Azie wordt gevangen");
+var rus = LG.LIGGING_EUROPA.filter(function(x) { return x.id === "RUS"; })[0];
+eis(rus.azieDeel > 0.74 && rus.azieDeel < 0.79, "eu11: Rusland ongeveer 77 procent in Azie (" + rus.azieDeel + ")");
+var eu11 = V.TOPO_EUROPA_DEFS.filter(function(d) { return d.id === "eu11"; })[0];
+eis(D.combinaties(eu11).every(function(c) { return V.GRENSLANDEN.indexOf(c.id) >= 0 || /^stad-eu-/.test(c.id); }), "eu11: alleen de grenslanden en hun hoofdsteden");
+if (NE && HYB) {
+  var ML = await import(pathToFileURL(path.join(HIER, "maak-europa-ligging.mjs")).href), GE = await import(pathToFileURL(path.join(HIER, "grens-europa.mjs")).href);
+  eis(Buffer.from(ML.tekst(await ML.bouw(NE, HYB))).equals(fs.readFileSync(path.join(ROOT, "src/core/topo/afgeleid/europa-ligging.js"))), "byte-gelijk: afgeleid/europa-ligging.js");
+  var MK2 = await import(pathToFileURL(path.join(HIER, "maak-hoofdsteden-europa.mjs")).href);
+  var alleLanden = JSON.parse(fs.readFileSync(path.join(NE, "ne_10m_admin_0_countries_nld.geojson"), "utf8")).features;
+  var opLand = [];
+  ["kaspisch", "zwarteZee", "straten", "egeisch"].forEach(function(k) { GE.WATERPUNTEN[k].forEach(function(p) { var f = alleLanden.filter(function(x) { return MK2.binnenLand(p, x.geometry); })[0]; if (f) opLand.push(k + " " + p.join(",") + " in " + f.properties.ADM0_A3); }); });
+  eis(opLand.length === 0, "de punten op zee van het vlak Azie liggen in geen land (" + opLand.join("; ") + ")");
+}
 
 console.log("test-topo-europa: " + (fouten.length ? "FOUT" : "GOED") + ": " + (n - fouten.length) + " controles geslaagd, " + fouten.length + " mislukt");
 fouten.forEach(function(f) { console.log("  - " + f); });

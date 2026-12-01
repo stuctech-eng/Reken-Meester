@@ -1,5 +1,5 @@
-// De vaardigheden van de modus Europa (topo_europa), deel E1-1: eu02 tot en met eu10 (plan E1 par. 5; plan T1 deel 3).
-// eu01 (Europa en zijn grens) en eu11 (op de grens van Europa en Azie) volgen met de lijn van de waterscheiding (HydroBASINS).
+// De vaardigheden van de modus Europa (topo_europa), deel E1: eu01 tot en met eu11 (plan E1 par. 5; plan T1 deel 3).
+// eu11 (op de grens van Europa en Azie): de ligging is berekend uit de grens van besluit E1-b (afgeleid/europa-ligging.js).
 // Alleen de beschrijving staat in de standaardbundel; de vragen maakt data.js, dat pas bij het openen van de modus laadt (laden.js).
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
@@ -20,6 +20,8 @@ export var REGIO = {
   zuid: ["ALB", "AND", "BIH", "ESP", "GRC", "HRV", "ITA", "MKD", "MLT", "MNE", "PRT", "SMR", "SRB", "SVN", "VAT"],
   oost: ["BGR", "BLR", "CZE", "HUN", "MDA", "POL", "ROU", "RUS", "SVK", "UKR"]
 };
+// De grensgevallen (modusEuropa in items/landen.js) en Rusland
+export var GRENSLANDEN = ["ARM", "AZE", "CYP", "GEO", "KAZ", "RUS", "TUR"];
 export var KLEINE_STATEN = ["AND", "LIE", "LUX", "MCO", "MLT", "SMR", "VAT"];
 function zonderKlein(lijst) { return lijst.filter(function(x) { return KLEINE_STATEN.indexOf(x) < 0; }); }
 // Nederland heeft geen gewone hoofdstadvraag (bijzonder geval, T1 par. 3.6; Amsterdam staat in nb05)
@@ -36,6 +38,13 @@ function hoofdstadVan(landen) {
 function landVan(landen) {
   return { sjabloon: "relatie", relatie: "hoofdstad-van", gevraagd: "naar", prefix: "", zonder: [], doelIds: landen, pool: { ids: landen.slice() },
     tekst: function(n) { return "Van welk land is " + n + " de hoofdstad?"; } };
+}
+
+// eu11: geheel of deels in Europa (sjabloon status met het afgeleide feit inEuropa)
+function ligging(ids) {
+  return { sjabloon: "status", feit: "inEuropa", kaart: K, laag: L, prefix: "", zonder: [], ids: ids,
+    omschrijving: { europa: "helemaal in Europa", deels: "deels in Europa, deels in Azië", azie: "helemaal in Azië" },
+    tekst: function(n) { return "Waar ligt " + n + "?"; } };
 }
 
 var DEFS = [
@@ -57,6 +66,8 @@ var DEFS = [
     hoofdstadVan(REGIO.zuid), landVan(REGIO.zuid) ] },
   { id: "eu10", label: "Hoofdsteden van Oost-Europa", desc: "De hoofdsteden van Oost-Europa, in beide richtingen", minCorrect: 20, onderdelen: [
     hoofdstadVan(REGIO.oost), landVan(REGIO.oost) ] },
+  { id: "eu11", label: "Op de grens van Europa en Azië", desc: "Rusland, Turkije, Kazachstan en de landen van de Kaukasus, en Cyprus: waar ze liggen, aanwijzen en hun hoofdstad", minCorrect: 28, onderdelen: [
+    ligging(GRENSLANDEN), wijsLand(GRENSLANDEN), hoofdstadVan(GRENSLANDEN), landVan(GRENSLANDEN) ] },
 ];
 
 var HULP = {
@@ -114,6 +125,12 @@ var HULP = {
     uitleg: "De hoofdstad van een land volgens de Taalunie. De Taalunie schrijft Kiev en Wit-Rusland; Kyiv en Belarus zijn ook goed.",
     voorbeeld: "Van welk land is Bratislava de hoofdstad? Van Slowakije, het buurland van Oostenrijk; Bratislava ligt dicht bij Wenen.",
   },
+  eu11: {
+    strategy: "De grens van Europa",
+    tip: "De grens van Europa loopt over het Oeralgebergte, langs de rivier de Oeral, door de Kaspische Zee, over de top van de Kaukasus, door de Zwarte Zee en door de Bosporus en de Dardanellen.",
+    uitleg: "Rusland, Kazachstan, Turkije, Georgië en Azerbeidzjan liggen deels in Europa en deels in Azië. Rusland: het grootste deel van het land ligt in Azië, maar de meeste mensen wonen in Europa. Armenië ligt helemaal in Azië, maar is lid van de Raad van Europa. Cyprus ligt helemaal in Azië (bij Turkije), maar is lid van de Europese Unie.",
+    voorbeeld: "Waar ligt Turkije? Het kleine stukje ten westen van de Bosporus, met een deel van Istanbul, ligt in Europa; de rest in Azië. Dus: deels in Europa, deels in Azië.",
+  },
 };
 
 var RUW = DEFS.map(function(v) {
@@ -127,7 +144,7 @@ var RUW = DEFS.map(function(v) {
 });
 
 var GEMAAKT = createSkills("topo_europa", RUW);
-// Beheersing per item, zoals bij Nederland en België (vaardigheden-nlbe.js): alle vaardigheden van E1-1 zijn Basis (B)
+// Beheersing per item, zoals bij Nederland en België (vaardigheden-nlbe.js): alle vaardigheden van E1 zijn Basis (B)
 GEMAAKT.list.forEach(function(sk, i) {
   var def = DEFS[i];
   sk.niveau = def.niveau || "B";
