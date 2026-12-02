@@ -652,6 +652,13 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   // Kladblok (plan K1): niet bij Topografie (een modus met kaarten): daar valt niets uit te rekenen (Dick 01-12-2026), en bij
   // aanwijzen heeft de kaart de hele hoogte nodig
   var topoModus = !!(getSubject(subjectId) && getSubject(subjectId).kaarten);
+  // Topografie zonder kaart (Vlaggen): na een fout naar beneden, zodat de tip en "Volgende vraag" in beeld komen, zoals
+  // KaartAntwoord dat bij een kaart doet (na het inschuiven van de tip, daarom met een korte wachttijd; Dick 02-12-2026)
+  useEffect(function() {
+    if (!topoModus || feedback !== "wrong" || (currentQuestion && currentQuestion.kaart)) return undefined;
+    var t = setTimeout(function() { var h = document.scrollingElement ? document.scrollingElement.scrollHeight : document.body.scrollHeight; window.scrollTo({ top: h, behavior: "smooth" }); }, 250);
+    return function() { clearTimeout(t); };
+  }, [feedback, topoModus]);
   var metKladblok = !!kladblok && !topoModus && invoerSoort !== "kaart";
   var lipH = metKladblok ? KLADBLOK_LIP_H : 0;
   var kpBase      = KEYPAD_SIZES[tiny ? "tiny" : compact ? "compact" : "normal"];
@@ -743,9 +750,13 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
     return undefined;
   }, [currentQuestion, qFont, typeFit, typeAllowed, feedback, tiny, compact]);
 
-  // Andere schermgrootte (draaien, venster): opnieuw bepalen
+  // Andere schermgrootte (draaien, venster): opnieuw bepalen. Na het antwoorden niet: dan meet het oefenscherm niet opnieuw (feedback),
+  // dus zou de tekening verdwijnen, en een resize komt dan vaak alleen doordat de pagina langer wordt (de uitleg) of de balk van
+  // Safari in- of uitklapt (Vlaggen: de vlag bleef na een fout antwoord weg; Dick 02-12-2026)
+  var feedbackRef = useRef(feedback);
+  feedbackRef.current = feedback;
   useEffect(function() {
-    function reset() { setTypeFit(null); setFigPlek(null); setKaartMaat(null); setKaartOm(false); }
+    function reset() { if (feedbackRef.current) return; setTypeFit(null); setFigPlek(null); setKaartMaat(null); setKaartOm(false); }
     window.addEventListener("resize", reset);
     return function() { window.removeEventListener("resize", reset); };
   }, []);

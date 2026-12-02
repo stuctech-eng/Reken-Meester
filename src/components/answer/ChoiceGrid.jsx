@@ -1,6 +1,7 @@
 import { useState, useRef, useLayoutEffect } from "react";
 import { A } from "../../styles/tokens.js";
 import { toonGelijkheid } from "../../core/answerCheck.js";
+import { vlagUri, VLAG_RAND } from "../vlagBeeld.js";
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
@@ -125,9 +126,14 @@ export default function ChoiceGrid({ vraag, size, feedback, selected, onChoice, 
           }
         }
 
+        // vier vlaggen als keuze (vraag.keuzeVlaggen, modus Vlaggen): de knop toont de vlag; de keuze zelf blijft de naam (nakijken).
+        // Hoogstens 112 px breed (een vierkante vlag 84 px): zo passen na een fout antwoord de uitleg en "Volgende vraag" nog op het scherm
+        var vk = vraag.keuzeVlaggen && vraag.keuzeVlaggen[choice];
         return (
           <button
             key={choice}
+            aria-label={vk ? "Vlag " + (ci + 1) : undefined}
+            data-vlagkeuze={vk ? choice : undefined}
             onClick={function() { onChoice(choice); }}
             disabled={selected !== null}
             style={{
@@ -151,7 +157,10 @@ export default function ChoiceGrid({ vraag, size, feedback, selected, onChoice, 
               whiteSpace: (formuleEenRegel && chNw && chNw.charAt(ci) === "1") ? "nowrap" : undefined,
             }}
           >
-            {formuleEenRegel ? toonGelijkheid(choice) : choice}
+            {vk ? (
+              <img src={vlagUri(vk.svg)} alt="" draggable={false}
+                style={{ display: "block", margin: "0 auto", width: vk.b >= vk.h ? "100%" : "75%", maxWidth: vk.b >= vk.h ? 112 : 84, aspectRatio: vk.b + " / " + vk.h, border: "1.5px solid " + VLAG_RAND, borderRadius: 4, boxSizing: "border-box" }} />
+            ) : formuleEenRegel ? toonGelijkheid(choice) : choice}
           </button>
         );
       })}

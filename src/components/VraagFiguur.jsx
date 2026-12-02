@@ -1,6 +1,7 @@
 import { A } from "../styles/tokens.js";
 import { T, L, Poly, Boog, LIJN, P, G, GROEN, HULP, PL, GL } from "./TheorieFiguur.jsx";
 import { ROOSTER, roosterIndeling, grafiekWaarde } from "../core/skills/wiskunde-functies.js";
+import { vlagUri, VLAG_RAND } from "./vlagBeeld.js";
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
@@ -767,7 +768,22 @@ function fntabelTekst(f) {
 
 // ── Register ────────────────────────────────────────────────────
 
+// Een vlag (modus Vlaggen, vl01 en vl02): zo groot mogelijk in het vak, in zijn eigen verhouding (f.b : f.h), met een dunne rand
+function vlag(f) {
+  var r = f.b / f.h, h = VF_H - 8, w = h * r;
+  if (w > VF_B - 8) { w = VF_B - 8; h = w / r; }
+  var x = (VF_B - w) / 2, y = (VF_H - h) / 2;
+  return (
+    <g>
+      <image href={vlagUri(f.svg)} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke={VLAG_RAND} strokeWidth={1.5} />
+    </g>
+  );
+}
+
 var SOORT = {
+  // de tekst noemt het land niet (dat is de vraag)
+  vlag: { teken: vlag, schaal: true, tekst: function() { return "Een vlag."; } },
   kruis: { teken: kruis, schaal: true, tekst: function(f) { return "Twee lijnen snijden elkaar. Gegeven hoek " + f.gegeven.a + " graden. Gevraagd met een vraagteken: " + (f.gevraagd === "overstaand" ? "de overstaande hoek" : "de hoek ernaast") + "."; } },
   evenwijdig: { teken: evenwijdig, schaal: true, tekst: function(f) { return "Twee evenwijdige lijnen en een snijlijn. Onderaan een hoek van " + f.gegeven.a + " graden. Bovenaan met een vraagteken: " + ({ F: "de F-hoek", Z: "de Z-hoek", nevenZ: "de nevenhoek van de Z-hoek" }[f.gevraagd]) + "."; } },
   driehoekhoeken: { teken: driehoekHoeken, schaal: true, tekst: function(f) { return f.gevraagd === "andere" ? "Rechthoekige driehoek met een scherpe hoek van " + f.gegeven.s + " graden. De andere scherpe hoek heeft een vraagteken." : "Driehoek met hoeken van " + f.gegeven.a + " en " + f.gegeven.b + " graden. De derde hoek heeft een vraagteken."; } },

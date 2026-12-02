@@ -48,6 +48,7 @@ import { maakNietBij, genoemdNietBij } from "./sjablonen/niet-bij.js";
 import { maakRichting, maakAfstand, windrichting, WINDSTREKEN, MARGE_8 } from "./sjablonen/meten.js";
 import { maakKeten, ketenIds } from "./sjablonen/keten.js";
 import { maakStatus, statusVan } from "./sjablonen/status.js";
+import { maakVlag } from "./sjablonen/vlag.js";
 import { alleenVan } from "./sjablonen/wijs-aan.js";
 import { maakSessie } from "./sessie.js";
 import { allesMinstensInOntwikkeling, telling } from "./beheersing.js";
@@ -146,6 +147,11 @@ function klaarLaag(l) {
   laag.doelen = maakDoelen(laag);
   return laag;
 }
+// De vlaggen (modus Vlaggen, vl01 en vl02): per land (ISO alpha3) { svg, b, h }, gezet door laden.js uit vlaggen/vlaggen-<set>.js
+var VLAG = {};
+export function zetVlaggen(set, bestand) { Object.keys(bestand.vlaggen).forEach(function(id) { VLAG[id] = bestand.vlaggen[id]; }); }
+export function vlag(id) { return VLAG[id] || null; }
+
 export function zetKaart(id, bestand) {
   if (KAARTEN[id]) return KAARTEN[id];
   zetBuren(bestand);
@@ -216,11 +222,11 @@ export function punt(id) {
 }
 
 // De sjablonen (plan T3 par. 3.4; T5a: wijs-relatie, niet-bij, richting, afstand, keten)
-var BRON = { laag: laag, kaart: kaart, item: item, isWater: isWater, punt: punt, meetIds: meetIds, naamVan: naamVan, namenVan: namenVan, omhulling: omhulling, relaties: relaties, ids: ids, buren: buren, twijfel: twijfel };
+var BRON = { laag: laag, kaart: kaart, item: item, isWater: isWater, vlag: vlag, punt: punt, meetIds: meetIds, naamVan: naamVan, namenVan: namenVan, omhulling: omhulling, relaties: relaties, ids: ids, buren: buren, twijfel: twijfel };
 var SJABLONEN = {
   "wijs-aan": maakWijsAan(BRON), "benoem": maakBenoem(BRON), "relatie": maakRelatie(BRON),
   "wijs-relatie": maakWijsRelatie(BRON), "niet-bij": maakNietBij(BRON), "richting": maakRichting(BRON), "afstand": maakAfstand(BRON), "keten": maakKeten(BRON),
-  "status": maakStatus(BRON),
+  "status": maakStatus(BRON), "vlag": maakVlag(BRON),
 };
 
 // De plaatsen van richting en afstand: de items van een laag met een punt in de kennisbank (o.laag, o.prefix, o.zonder)
@@ -233,6 +239,7 @@ export function onderdeelIds(o) {
   if (o.sjabloon === "niet-bij") return genoemdNietBij(BRON, o);
   if (o.sjabloon === "richting" || o.sjabloon === "afstand") return meetIds(o);
   if (o.sjabloon === "keten") return ketenIds(BRON, o);
+  if (o.sjabloon === "vlag") return o.ids.filter(function(id) { return !!VLAG[id]; });
   if (o.sjabloon === "status") return vraagIds(laagInhoud(o.kaart, o.laag), o.prefix, o.zonder).filter(function(id) { return (!o.ids || o.ids.indexOf(id) >= 0) && !!statusVan(BRON, o, id); });
   return vraagIds(laagInhoud(o.kaart, o.laag), o.prefix, o.zonder, alleenVan(BRON, o));
 }
@@ -253,6 +260,8 @@ export function sleutelsVan(o, id) {
   if (o.sjabloon === "wijs-aan") return [id + "|a"];
   if (o.sjabloon === "benoem") return [id + (o.alleenTypen ? "|s" : "|b")];
   if (o.sjabloon === "status") return [id + "|st"];
+  // de vlag van een land: een kennisitem, in beide richtingen (vlag -> land, land -> vlag)
+  if (o.sjabloon === "vlag") return [id + "|v"];
   if (o.sjabloon === "richting" || o.sjabloon === "afstand" || o.sjabloon === "keten") return [];
   if (o.sjabloon === "wijs-relatie" || o.sjabloon === "niet-bij" || o.gevraagd === "naar") return [id + "|r:" + o.relatie];
   return juisteIds(BRON, o, id).map(function(v) { return v + "|r:" + o.relatie; });

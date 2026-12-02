@@ -20,6 +20,7 @@ import { WISK_STATISTIEK_SKILLS, WISK_STATISTIEK_ORDER } from "./skills/wiskunde
 import { WISK_FUNCTIES_SKILLS, WISK_FUNCTIES_ORDER } from "./skills/wiskunde-functies.js";
 import { TOPO_NLBE_SKILLS, TOPO_NLBE_ORDER, TOPO_NLBE_KAARTEN, topoNlbeDelen } from "./topo/vaardigheden-nlbe.js";
 import { TOPO_EUROPA_SKILLS, TOPO_EUROPA_ORDER, TOPO_EUROPA_KAARTEN } from "./topo/vaardigheden-europa.js";
+import { TOPO_VLAGGEN_SKILLS, TOPO_VLAGGEN_ORDER, TOPO_VLAGGEN_KAARTEN } from "./topo/vaardigheden-vlaggen.js";
 import { TOPO_ZICHTBAAR } from "./topo/zichtbaar.js";
 
 // group: de hoofdgroep op Home ("rekenen" of "wiskunde"). sub: het tussenkopje binnen Rekenen
@@ -255,6 +256,19 @@ if (TOPO_ZICHTBAAR) {
     group: "topografie",
     kaarten: TOPO_EUROPA_KAARTEN,
   });
+  // V1 (plan T1 deel 4): de modus Vlaggen, vl01 en vl02 (de vlaggen van Europa); de vlaggen laden bij het openen (laden.js)
+  SUBJECTS.push({
+    id: "topo_vlaggen",
+    label: "Vlaggen",
+    icon: "VL",
+    color: "#b91c1c",
+    lightColor: "#fef2f2",
+    description: "De vlaggen van Europa herkennen",
+    available: true,
+    levels: 2,
+    group: "topografie",
+    kaarten: TOPO_VLAGGEN_KAARTEN,
+  });
 }
 
 export function getSubject(id) {
@@ -290,6 +304,7 @@ export var SUBJECT_SKILLS = {
 };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_nlbe = { skills: TOPO_NLBE_SKILLS, order: TOPO_NLBE_ORDER };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_europa = { skills: TOPO_EUROPA_SKILLS, order: TOPO_EUROPA_ORDER };
+if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_vlaggen = { skills: TOPO_VLAGGEN_SKILLS, order: TOPO_VLAGGEN_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

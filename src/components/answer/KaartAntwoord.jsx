@@ -89,7 +89,9 @@ export default function KaartAntwoord(props) {
       // het draaien van het scherm. Steekt de pagina toch uit (ruimte onder het antwoordgebied), dan zoveel lager. Bij typen blijft het
       // de vaste hoogte, zodat het toetsenbord het scherm niet laat verspringen
       var vak = vakRef.current;
-      if (props.vul && S.vulH) { S.maxH = S.vulH; return; }
+      // na het antwoorden blijft de hoogte staan, ook bij een resize (de pagina wordt langer door de uitleg, de balk van Safari)
+      if (props.vul && S.vulH && (klaar || !S.vulOpnieuw)) { S.maxH = S.vulH; vak.style.minHeight = S.maxH + "px"; return; }
+      S.vulOpnieuw = false;
       S.maxH = toonHoogte();
       var kader = props.vul && vak.closest ? vak.closest("[data-kaart-toon]") : null, onder = kader ? kader.querySelector("[data-kaart-onder]") : null;
       if (onder && !klaar) {
@@ -339,7 +341,7 @@ export default function KaartAntwoord(props) {
     return function() { cancelAnimationFrame(r); };
   }, []);
   useEffect(function() {
-    function opnieuw() { S.vulH = 0; setTekenNr(function(t) { return t + 1; }); }
+    function opnieuw() { S.vulOpnieuw = true; setTekenNr(function(t) { return t + 1; }); }
     window.addEventListener("resize", opnieuw);
     function laat(e) { los(e.pointerId); }
     window.addEventListener("pointerup", laat);
