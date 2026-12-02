@@ -4,7 +4,7 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/topo/test-topo-europa.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - het modusscherm Europa: elf vaardigheden (eu01 tot en met eu11); het laadt de kaart Europa en niet die van Nederland en Belgie;
-//   - eu01: 19 vragen, waaronder Welk werelddeel is oranje (de kleine wereldkaart, E1-3): begint op x2 met het werelddeel in beeld,
+//   - eu01: bij elke grensvraag de zes stukken samen op de kaart (samen); 19 vragen, waaronder Welk werelddeel is oranje (de kleine wereldkaart, E1-3): begint op x2 met het werelddeel in beeld,
 //     en slepen verschuift het beeld in beide richtingen;
 //   - per vaardigheid (los oefenen, 390 x 844): 12 vragen, elk goed beantwoord (aanwijzen, ook een lijn; kiezen); na elk antwoord "Goed zo";
 //     het beginbeeld van een aanwijsvraag toont de hele vraagset; bij West-Europa en de kleine staten ingezoomd (groter dan x1);
@@ -95,7 +95,7 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
     eis(!(await p.locator("[role=region][aria-label=Kladblok]").count()), naam + ": geen kladblok");
     var goed = 0, buiten = [], zooms = [], mis = [];
     // eu01: alle 19 combinaties (de werelddeelvraag en de grens; E1-3)
-    var aantal = naam === "De kleine staten" ? 7 : naam === "De grens van Europa" ? 19 : 12, werelddeel = 0;
+    var aantal = naam === "De kleine staten" ? 7 : naam === "De grens van Europa" ? 19 : 12, werelddeel = 0, zesFout = [];
     for (var i = 0; i < aantal; i++) {
       if (/^Welk werelddeel is oranje\?$/.test(await vraagTekst(p))) {
         werelddeel++; if (MAP && werelddeel === 1) await p.screenshot({ path: MAP + "/eu-werelddeel.png" });
@@ -111,12 +111,18 @@ var LIGGING_TEKST = { europa: "helemaal in Europa", deels: "deels in Europa, dee
           eis(Math.abs(nv.x - wb.v.x) > 1 && (wb.v.h >= wb.kh - 1 || Math.abs(nv.y - wb.v.y) > 1), naam + ": slepen op de wereldkaart, links-rechts en boven-onder (" + JSON.stringify(wb.v) + " naar " + JSON.stringify(nv) + ")");
         }
       }
+      // eu01, de grens (Dick 02-12-2026): bij elke grensvraag staan alle zes stukken op de kaart en zijn ze aan te tikken
+      if (naam === "De grens van Europa" && !/werelddeel/.test(await vraagTekst(p))) {
+        var zes = await p.evaluate(function() { var h = window.__TOPO_APP; return h ? h.doelen.map(function(d) { return d.id; }).sort().join(",") : ""; });
+        if (zes !== "grens-kaukasus,grens-oeralgebergte,rivier-oeral,zee-kaspische-zee,zee-zwarte-zee,zeestraat-bosporus-dardanellen") zesFout.push(zes || "geen kaart");
+      }
       var r = await beantwoord(p);
       if (r.goed) goed++; else mis.push(r.tekst + " (" + (r.antwoord || "") + ")");
       if (r.kaart) { zooms.push(r.zoom); if (!r.inBeeld) buiten.push(r.tekst); }
       if (MAP && i === 0) await p.screenshot({ path: MAP + "/eu-" + (vi + 1) + ".png" });
     }
     eis(goed === aantal, naam + ": " + aantal + " vragen goed (" + goed + "; " + mis.join(" | ") + ")");
+    if (naam === "De grens van Europa") eis(zesFout.length === 0, naam + ": bij elke grensvraag de zes stukken samen op de kaart (" + zesFout.join(" | ") + ")");
     if (naam === "De grens van Europa") eis(werelddeel > 0, naam + ": de vraag Welk werelddeel is oranje komt voor (" + werelddeel + " keer)");
     if (zooms.length) eis(buiten.length === 0, naam + ": het beginbeeld toont de hele vraagset (" + buiten.join(" | ") + "; zoom: " + zooms.join(", ") + ")");
     if (naam === "Landen van West-Europa" || naam === "De kleine staten") eis(zooms.some(function(z) { return z !== "Kaart, zoom 1"; }), naam + ": aanwijzen begint ingezoomd (" + zooms.join(", ") + ")");

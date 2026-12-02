@@ -42,12 +42,13 @@ function landVan(landen) {
 
 // eu01: de zes stukken van de grens van Europa en Azie (besluit E1-b), in drie lagen van de kaart europa
 var GRENS = ["grens-oeralgebergte", "rivier-oeral", "zee-kaspische-zee", "grens-kaukasus", "zee-zwarte-zee", "zeestraat-bosporus-dardanellen"];
-function benoemGrens(laag) { return { sjabloon: "benoem", kaart: K, laag: laag, prefix: "", vraag: "Welk stuk van de grens van Europa is oranje?", typen: false, zonder: [], keuzeIds: GRENS.slice() }; }
+// samen (Dick 02-12-2026): alle zes stukken samen op de kaart en aan te tikken, de hele grens in beeld
+function benoemGrens(laag) { return { sjabloon: "benoem", kaart: K, laag: laag, prefix: "", vraag: "Welk stuk van de grens van Europa is oranje?", typen: false, zonder: [], keuzeIds: GRENS.slice(), samen: GRENS.slice() }; }
 // eu01 (E1-e): de zeven werelddelen op de kleine wereldkaart (keuze Dick 01-12-2026); Europa en Azie volgens E1-b. De kaart begint op
 // x2 rond het oranje werelddeel, zodat je kunt slepen en met x1 het geheel ziet (Dick 01-12-2026: bij x1 kon je niet slepen)
 var WERELDDEEL = { sjabloon: "benoem", kaart: "wereld", laag: "werelddelen", prefix: "", vraag: "Welk werelddeel is oranje?", typen: false, zonder: [], startZoom: 2 };
 // aanwijzen vanaf de hele kaart (vrijeStart): een beginbeeld rond het gevraagde stuk zou het antwoord verraden
-function wijsGrens(laag, ids, soortwoord) { return { sjabloon: "wijs-aan", kaart: K, laag: laag, prefix: "", soortwoord: soortwoord, zonder: [], ids: ids, vrijeStart: true }; }
+function wijsGrens(laag, ids, soortwoord) { return { sjabloon: "wijs-aan", kaart: K, laag: laag, prefix: "", soortwoord: soortwoord, zonder: [], ids: ids, vrijeStart: true, samen: GRENS.slice() }; }
 
 // eu11: geheel of deels in Europa (sjabloon status met het afgeleide feit inEuropa)
 function ligging(ids) {

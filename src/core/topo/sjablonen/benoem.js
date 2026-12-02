@@ -38,6 +38,7 @@ export function maakBenoem(bron) {
       kaart: { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids), stand: "toon" },
     };
     if (o.startZoom) q.kaart.startZoom = o.startZoom;
+    if (o.samen) q.kaart.samen = o.samen;
     // o.alleenTypen (T5a, nb24, Meesterschap): altijd typen, ook als de modus op Kiezen staat (het oefenscherm, alleenTypen)
     if (o.alleenTypen) q.alleenTypen = true;
     if (o.typen || o.alleenTypen) {

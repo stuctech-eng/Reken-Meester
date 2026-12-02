@@ -29,9 +29,11 @@ import { randPad, volgendeStap, vorigeStap, dichtsteStap, venster, begrens, ZOOM
 var NS = "http://www.w3.org/2000/svg";
 var KLEUR = { zee: "#dbeafe", land: "#e5e7eb", landRand: "#9ca3af", doel: "#fef3c7", doelRand: "#92400e", gekozen: "#16a34a", gekozenRand: "#14532d", goed: "#16a34a", goedRand: "#14532d", fout: "#dc2626", foutRand: "#7f1d1d", gemarkeerd: "#f97316", gemarkeerdRand: "#9a3412", stip: "#b45309", lijn: "#1d4ed8", punt: "#1a1d3a",
   // water (Dick 02-12-2026): een watervlak is altijd blauw; gevraagd (benoemen) blauw met een oranje rand in plaats van oranje
-  water: "#93c5fd", waterRand: "#1d4ed8", waterStip: "#1d4ed8", waterOnder: "#dbeafe", waterOnderRand: "#93c5fd" };
+  grens: "#334155", water: "#93c5fd", waterRand: "#1d4ed8", waterStip: "#1d4ed8", waterOnder: "#dbeafe", waterOnderRand: "#93c5fd" };
 // Benoemen met keuzes (Dick 02-12-2026): de kaart vult de vrije hoogte tot boven de keuzes, met deze ruimte onderaan (CSS-px)
 var VUL_MARGE = 16;
+// een uniek nummer per kaart op de pagina, voor de clipPath
+var KNIP_TELLER = 0;
 var BALK_RUIMTE = 8, MIN_H = 160;
 
 function el(naam, attr) { var e = document.createElementNS(NS, naam); for (var k in attr) e.setAttribute(k, attr[k]); return e; }
@@ -41,8 +43,24 @@ var knopStijl = { fontFamily: "inherit", fontWeight: 800, fontSize: 15, minHeigh
 
 export default function KaartAntwoord(props) {
   var spec = props.vraag.kaart;
+  var KNIP_ID = useRef(++KNIP_TELLER).current;
   var data = topo();
-  var K = data.kaart(spec.kaart), L = data.laag(spec.kaart, spec.laag), doelen = L.doelen;
+  var K = data.kaart(spec.kaart), L = data.laag(spec.kaart, spec.laag), doelen = L.doelen, paren = L.items.map(function(it, i) { return [it, L.doelen[i]]; });
+  // spec.samen (eu01, de grens van Europa; Dick 02-12-2026): de stukken van een geheel uit verschillende lagen (lijnen, rivier, zeeen)
+  // samen op de kaart en samen aan te tikken, in de volgorde van spec.samen; zo zie je de hele grens en welk stuk gevraagd wordt
+  var samenLagen = {};
+  if (spec.samen) {
+    paren = [];
+    spec.samen.forEach(function(id) {
+      K.lagen.forEach(function(l) { l.items.forEach(function(it, i) { if (it.id === id) { samenLagen[l.id] = true; paren.push([it, data.laag(spec.kaart, l.id).doelen[i]]); } }); });
+    });
+    if (paren.length !== spec.samen.length) throw new Error("kaart: niet alle stukken van spec.samen gevonden");
+    doelen = paren.map(function(p) { return p[1]; });
+    // het beginbeeld: de omhullende van alle stukken (bij elke vraag dezelfde, dus geen hint)
+    var sb = [Infinity, Infinity, -Infinity, -Infinity];
+    doelen.forEach(function(d) { (d.soort === "punt" ? [[[d.x, d.y]]] : d.ringen).forEach(function(r) { r.forEach(function(p) { sb[0] = Math.min(sb[0], p[0]); sb[1] = Math.min(sb[1], p[1]); sb[2] = Math.max(sb[2], p[0]); sb[3] = Math.max(sb[3], p[1]); }); }); });
+    spec = Object.assign({}, spec, { focus: sb });
+  }
   var naamVan = data.naamVan;
 
   var vakRef = useRef(null), balkRef = useRef(null);
@@ -115,7 +133,14 @@ export default function KaartAntwoord(props) {
         if (S.zoom !== 1) setZoomNu(S.zoom);
       }
       // Met spec.startZoom (E1-3, benoemen op de wereldkaart): deze zoomstap, met het gemarkeerde gebied in het midden (hieronder)
-      if (spec.startZoom) { S.zoom = spec.startZoom; setZoomNu(S.zoom); }
+      if (spec.samen) {
+        // het geheel (spec.focus, de omhullende van alle stukken, met 5 % ruimte) in beeld: de grootste zoomstap waarin het past
+        var sf = spec.focus;
+        S.zoom = 1;
+        ZOOMSTAPPEN.forEach(function(z) { var wz = venster(K, z, 0, 0, breedte(), S.maxH); if ((sf[2] - sf[0]) <= wz.w * 0.95 && (sf[3] - sf[1]) <= wz.h * 0.95) S.zoom = z; });
+        setZoomNu(S.zoom);
+      }
+      else if (spec.startZoom) { S.zoom = spec.startZoom; setZoomNu(S.zoom); }
       // Met keuzes (props.vul): is de hele kaart op x1 lager dan het vak (een brede kaart, zoals Europa), dan begint hij op x2, zodat
       // de kaart het vak vult in plaats van een lege band eronder (Dick 02-12-2026); x1 blijft met de knop
       else if (toon && props.vul && breedte() * K.hoogte / K.breedte < S.maxH * 0.98) { S.zoom = 2; setZoomNu(2); }
@@ -139,7 +164,11 @@ export default function KaartAntwoord(props) {
     svg.appendChild(el("rect", { x: 0, y: 0, width: K.breedte, height: K.hoogte, fill: KLEUR.zee }));
     vak.appendChild(svg); S.svg = svg;
     var s = schaal(), px = 1 / s;
-    var groep = el("g", {}), cirkels = el("g", {});
+    // alles binnen de rand van de kaart: buiten de kaart (een vak hoger dan de kaart op x1) geen losse randjes (Dick 02-12-2026)
+    var knip = el("clipPath", { id: "kaartrand-" + KNIP_ID }), defs = el("defs", {});
+    knip.appendChild(el("rect", { x: 0, y: 0, width: K.breedte, height: K.hoogte }));
+    defs.appendChild(knip); svg.appendChild(defs);
+    var groep = el("g", { "clip-path": "url(#kaartrand-" + KNIP_ID + ")" }), cirkels = el("g", {});
     svg.appendChild(groep);
     function vlakPad(item, vul, rand, dikte, doorz) {
       groep.appendChild(el("path", { d: item.d, fill: vul, "fill-opacity": doorz === undefined ? 1 : doorz, stroke: "none", "fill-rule": "evenodd" }));
@@ -150,14 +179,14 @@ export default function KaartAntwoord(props) {
     // de andere vlakken als land eronder: alleen die van de basis (T5c: een deel van de kaart, zoals water of parken, hoort niet
     // onder een vraag van een andere laag; zo hangt het beeld niet af van welke delen al geladen zijn)
     K.lagen.forEach(function(l) {
-      if (l.id === L.id || l.soort !== "vlak" || l.deel) return;
+      if (l.id === L.id || samenLagen[l.id] || l.soort !== "vlak" || l.deel) return;
       l.items.forEach(function(it) { if (data.isWater(it.id)) vlakPad(it, KLEUR.waterOnder, KLEUR.waterOnderRand, 0.8); else vlakPad(it, KLEUR.land, KLEUR.landRand, 0.8); });
     });
     var goedId = klaar ? spec.antwoordId : null;
     var gekozenD = klaar ? doelVanNaam(gekozenNaam) : gekozen;
     var foutId = klaar && gekozenD && gekozenD.id !== spec.antwoordId ? gekozenD.id : null;
-    L.items.forEach(function(item, i) {
-      var d = doelen[i];
+    paren.forEach(function(paar) {
+      var item = paar[0], d = paar[1];
       var kleur = toon ? (d.id === spec.antwoordId ? KLEUR.gemarkeerd : null)
         : d.id === goedId ? KLEUR.goed : d.id === foutId ? KLEUR.fout : (!klaar && gekozenD && gekozenD.id === d.id) ? KLEUR.gekozen : null;
       var randKleur = toon ? (kleur ? KLEUR.gemarkeerdRand : KLEUR.doelRand)
@@ -174,7 +203,10 @@ export default function KaartAntwoord(props) {
         }
       } else if (d.soort === "lijn") {
         if (kleur) groep.appendChild(el("path", { d: item.d, fill: "none", stroke: "#fff", "stroke-width": 10 * px, "stroke-linecap": "round", "stroke-linejoin": "round" }));
-        groep.appendChild(el("path", { d: item.d, fill: "none", stroke: kleur || KLEUR.lijn, "stroke-width": (kleur ? 6 : 3) * px, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+        // een berekende lijn (soort kaartlijn: een waterscheiding als grens) donker gestreept, zodat hij niet op een rivier lijkt
+        var it2 = data.item(d.id), grens = !kleur && it2 && it2.soort === "kaartlijn";
+        groep.appendChild(el("path", grens ? { d: item.d, fill: "none", stroke: KLEUR.grens, "stroke-width": 3 * px, "stroke-dasharray": (8 * px) + " " + (5 * px), "stroke-linecap": "round", "stroke-linejoin": "round" }
+          : { d: item.d, fill: "none", stroke: kleur || KLEUR.lijn, "stroke-width": (kleur ? 6 : 3) * px, "stroke-linecap": "round", "stroke-linejoin": "round" }));
       } else {
         groep.appendChild(el("circle", { cx: d.x, cy: d.y, r: (kleur ? 10 : 5) * px, fill: kleur || KLEUR.punt, stroke: "#fff", "stroke-width": (kleur ? 3 : 1.5) * px }));
       }

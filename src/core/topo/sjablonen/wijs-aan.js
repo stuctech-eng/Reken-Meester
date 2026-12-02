@@ -39,7 +39,8 @@ export function maakWijsAan(bron) {
     if (ids.indexOf(id) < 0) throw new Error("gebied " + id + " hoort niet bij de laag " + o.laag);
     var naam = bron.naamVan(id);
     var anderen = kiesFout(ids.filter(function(x) { return x !== id; }), bron.buren(id), 3).map(function(x) { return bron.naamVan(x); });
-    return {
+    // o.samen (eu01): de stukken van een geheel uit verschillende lagen samen op de kaart en samen aan te tikken (KaartAntwoord)
+    var q = {
       question: "Tik " + o.soortwoord + " " + naam + " aan.",
       answer: naam,
       choices: shuffle([naam].concat(anderen)),
@@ -48,5 +49,7 @@ export function maakWijsAan(bron) {
       gradingRule: "kaart_item",
       kaart: o.inzoomen ? { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids), inzoomen: true } : { kaart: o.kaart, laag: o.laag, antwoordId: id, focus: beginbeeld(bron, o, ids) },
     };
+    if (o.samen) q.kaart.samen = o.samen;
+    return q;
   };
 }
