@@ -27,7 +27,11 @@ import { randPad, volgendeStap, vorigeStap, dichtsteStap, venster, begrens, ZOOM
 // balk en geen knoppen behalve zoomen; tikken kiest niets. Het antwoord geeft de leerling onder de kaart (keuzes of tekstvak).
 
 var NS = "http://www.w3.org/2000/svg";
-var KLEUR = { zee: "#dbeafe", land: "#e5e7eb", landRand: "#9ca3af", doel: "#fef3c7", doelRand: "#92400e", gekozen: "#16a34a", gekozenRand: "#14532d", goed: "#16a34a", goedRand: "#14532d", fout: "#dc2626", foutRand: "#7f1d1d", gemarkeerd: "#f97316", gemarkeerdRand: "#9a3412", stip: "#b45309", lijn: "#1d4ed8", punt: "#1a1d3a" };
+var KLEUR = { zee: "#dbeafe", land: "#e5e7eb", landRand: "#9ca3af", doel: "#fef3c7", doelRand: "#92400e", gekozen: "#16a34a", gekozenRand: "#14532d", goed: "#16a34a", goedRand: "#14532d", fout: "#dc2626", foutRand: "#7f1d1d", gemarkeerd: "#f97316", gemarkeerdRand: "#9a3412", stip: "#b45309", lijn: "#1d4ed8", punt: "#1a1d3a",
+  // water (Dick 02-12-2026): een watervlak is altijd blauw; gevraagd (benoemen) blauw met een oranje rand in plaats van oranje
+  water: "#93c5fd", waterRand: "#1d4ed8", waterStip: "#1d4ed8", waterOnder: "#dbeafe", waterOnderRand: "#93c5fd" };
+// Benoemen met keuzes (Dick 02-12-2026): de kaart vult de vrije hoogte tot boven de keuzes, met deze ruimte onderaan (CSS-px)
+var VUL_MARGE = 16;
 var BALK_RUIMTE = 8, MIN_H = 160;
 
 function el(naam, attr) { var e = document.createElementNS(NS, naam); for (var k in attr) e.setAttribute(k, attr[k]); return e; }
@@ -61,7 +65,26 @@ export default function KaartAntwoord(props) {
   function zetBegrensd() { var n = begrens(K, v()); S.ox = n.x; S.oy = n.y; }
   function meetRuimte() {
     if (!vakRef.current) return;
-    if (toon) { S.maxH = toonHoogte(); return; }
+    if (toon) {
+      // Vaste hoogte (toonHoogte); met keuzes (props.vul) de vrije hoogte tot boven de keuzes (data-kaart-onder, AnswerArea), nooit
+      // kleiner. Eenmaal per vraag gemeten (voor het antwoord; daarna blijft de hoogte staan, ook als de uitleg verschijnt), opnieuw na
+      // het draaien van het scherm. Steekt de pagina toch uit (ruimte onder het antwoordgebied), dan zoveel lager. Bij typen blijft het
+      // de vaste hoogte, zodat het toetsenbord het scherm niet laat verspringen
+      var vak = vakRef.current;
+      if (props.vul && S.vulH) { S.maxH = S.vulH; return; }
+      S.maxH = toonHoogte();
+      var kader = props.vul && vak.closest ? vak.closest("[data-kaart-toon]") : null, onder = kader ? kader.querySelector("[data-kaart-onder]") : null;
+      if (onder && !klaar) {
+        var boven = vak.getBoundingClientRect().top + (window.scrollY || 0);
+        var h = Math.max(S.maxH, Math.floor(window.innerHeight - boven - 10 - onder.offsetHeight - VUL_MARGE));
+        vak.innerHTML = ""; vak.style.minHeight = h + "px";
+        var se = document.scrollingElement, over = se ? se.scrollHeight - window.innerHeight : 0;
+        if (over > 0) h = Math.max(S.maxH, h - over);
+        S.maxH = S.vulH = h;
+      }
+      vak.style.minHeight = S.maxH + "px";
+      return;
+    }
     var top = vakRef.current.getBoundingClientRect().top, balk = balkRef.current ? balkRef.current.offsetHeight : 0;
     S.maxH = Math.max(MIN_H, Math.floor(window.innerHeight - top - balk - BALK_RUIMTE));
   }
@@ -93,6 +116,9 @@ export default function KaartAntwoord(props) {
       }
       // Met spec.startZoom (E1-3, benoemen op de wereldkaart): deze zoomstap, met het gemarkeerde gebied in het midden (hieronder)
       if (spec.startZoom) { S.zoom = spec.startZoom; setZoomNu(S.zoom); }
+      // Met keuzes (props.vul): is de hele kaart op x1 lager dan het vak (een brede kaart, zoals Europa), dan begint hij op x2, zodat
+      // de kaart het vak vult in plaats van een lege band eronder (Dick 02-12-2026); x1 blijft met de knop
+      else if (toon && props.vul && breedte() * K.hoogte / K.breedte < S.maxH * 0.98) { S.zoom = 2; setZoomNu(2); }
       var w0 = v(), f = spec.focus;
       var cx = f ? (f[0] + f[2]) / 2 : K.breedte / 2, cy = f ? (f[1] + f[3]) / 2 : K.hoogte / 2;
       S.ox = cx - w0.w / 2; S.oy = cy - w0.h / 2; S.begonnen = true;
@@ -125,7 +151,7 @@ export default function KaartAntwoord(props) {
     // onder een vraag van een andere laag; zo hangt het beeld niet af van welke delen al geladen zijn)
     K.lagen.forEach(function(l) {
       if (l.id === L.id || l.soort !== "vlak" || l.deel) return;
-      l.items.forEach(function(it) { vlakPad(it, KLEUR.land, KLEUR.landRand, 0.8); });
+      l.items.forEach(function(it) { if (data.isWater(it.id)) vlakPad(it, KLEUR.waterOnder, KLEUR.waterOnderRand, 0.8); else vlakPad(it, KLEUR.land, KLEUR.landRand, 0.8); });
     });
     var goedId = klaar ? spec.antwoordId : null;
     var gekozenD = klaar ? doelVanNaam(gekozenNaam) : gekozen;
@@ -137,10 +163,14 @@ export default function KaartAntwoord(props) {
       var randKleur = toon ? (kleur ? KLEUR.gemarkeerdRand : KLEUR.doelRand)
         : d.id === goedId ? KLEUR.goedRand : d.id === foutId ? KLEUR.foutRand : kleur ? KLEUR.gekozenRand : KLEUR.doelRand;
       if (d.soort === "vlak") {
-        if (d.ringen.length) vlakPad(item, kleur || KLEUR.doel, randKleur, kleur ? 3 : 1.2, kleur ? 0.85 : 1);
+        var water = data.isWater(d.id);
+        // water: blauw; gevraagd (benoemen) blauw met een dikke oranje rand; gekozen, goed en fout zoals bij land (groen, rood)
+        if (water && toon && kleur) { if (d.ringen.length) vlakPad(item, KLEUR.water, KLEUR.gemarkeerd, 4); }
+        else if (water && !kleur) { if (d.ringen.length) vlakPad(item, KLEUR.water, KLEUR.waterRand, 1.2); }
+        else if (d.ringen.length) vlakPad(item, kleur || KLEUR.doel, randKleur, kleur ? 3 : 1.2, kleur ? 0.85 : 1);
         if (isKlein(d, s)) {
           if (kleur && !toon) cirkels.appendChild(el("circle", { cx: d.mx, cy: d.my, r: STRAAL * px, fill: kleur, "fill-opacity": 0.16, stroke: kleur, "stroke-opacity": 0.7, "stroke-width": 1.5 * px }));
-          cirkels.appendChild(el("circle", { cx: d.mx, cy: d.my, r: (kleur ? 6 : 4.5) * px, fill: kleur || KLEUR.stip, stroke: "#fff", "stroke-width": 1.5 * px }));
+          cirkels.appendChild(el("circle", { cx: d.mx, cy: d.my, r: (kleur ? 6 : 4.5) * px, fill: kleur || (water ? KLEUR.waterStip : KLEUR.stip), stroke: "#fff", "stroke-width": 1.5 * px }));
         }
       } else if (d.soort === "lijn") {
         if (kleur) groep.appendChild(el("path", { d: item.d, fill: "none", stroke: "#fff", "stroke-width": 10 * px, "stroke-linecap": "round", "stroke-linejoin": "round" }));
@@ -277,7 +307,7 @@ export default function KaartAntwoord(props) {
     return function() { cancelAnimationFrame(r); };
   }, []);
   useEffect(function() {
-    function opnieuw() { setTekenNr(function(t) { return t + 1; }); }
+    function opnieuw() { S.vulH = 0; setTekenNr(function(t) { return t + 1; }); }
     window.addEventListener("resize", opnieuw);
     function laat(e) { los(e.pointerId); }
     window.addEventListener("pointerup", laat);

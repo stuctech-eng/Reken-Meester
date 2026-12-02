@@ -52,6 +52,8 @@ var IR = await import(bron("src/core/inputResolve.js"));
 var K = D.kaart("nlbe");
 
 var GR = await import(bron("src/core/grading.js"));
+var WATERGROEP = {};
+(await import(bron("src/core/topo/soorten.js"))).SOORTEN.forEach(function(x) { if (x.groep === "water") WATERGROEP[x.id] = true; });
 function norm(s) { return GR.naamNorm(s); }
 
 // identiteit: namen per laag
@@ -136,7 +138,9 @@ function controleerVraagRuw(def, q, oGegeven) {
     if (q.question !== "Tik " + o.soortwoord + " " + q.answer + " aan.") f.push("vraagtekst");
     if (q.inputType !== "kaart" || q.gradingRule !== "kaart_item") f.push("invoer is niet aanwijzen");
   } else {
-    if (q.question !== o.vraag) f.push("vraagtekst");
+    // water in een laag met vlakken (soort uit de groep water van soorten.js): "heeft een oranje rand?" in plaats van "is oranje?"
+    var isW = D.laag(o.kaart, o.laag).soort === "vlak" && WATERGROEP[D.item(q.kaart.antwoordId).soort];
+    if (q.question !== (isW ? o.vraag.replace(" is oranje?", " heeft een oranje rand?") : o.vraag)) f.push("vraagtekst");
     if (q.kaart.stand !== "toon") f.push("kaart niet als figuur");
     if (o.typen) {
       if (q.inputType !== "naam" || q.gradingRule !== "naam_varianten") f.push("typen zonder naaminvoer");

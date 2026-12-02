@@ -2,7 +2,8 @@
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
 // Onderdeel: { sjabloon: "benoem", kaart, laag, prefix, vraag, typen }. De vraag:
-//   question   o.vraag ("Welke provincie is oranje?")
+//   question   o.vraag ("Welke provincie is oranje?"); is het gemarkeerde item water in een laag met vlakken (bron.isWater), dan
+//              tekent de kaart het blauw met een oranje rand en wordt "is oranje?" "heeft een oranje rand?" (Dick 02-12-2026)
 //   answer     de naam van het gemarkeerde gebied (naamVan)
 //   choices    hoogstens 4 namen uit dezelfde vraagset, met een buur als die er is (plan T4 par. 8; smallChoices: namen in de
 //              kleinere letter van het keuzeraster)
@@ -27,8 +28,9 @@ export function maakBenoem(bron) {
     var naam = bron.naamVan(id);
     var pool = o.keuzeIds ? o.keuzeIds : ids;
     var anderen = kiesFout(pool.filter(function(x) { return x !== id; }), o.keuzeIds ? [] : bron.buren(id), 3).map(function(x) { return bron.naamVan(x); });
+    var water = l.soort === "vlak" && bron.isWater && bron.isWater(id);
     var q = {
-      question: o.vraag,
+      question: water ? o.vraag.replace(/ is oranje\?$/, " heeft een oranje rand?") : o.vraag,
       answer: naam,
       choices: shuffle([naam].concat(anderen)),
       tekstVraag: true,

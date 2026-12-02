@@ -40,13 +40,14 @@ var AnswerArea = forwardRef(function AnswerArea(props, ref) {
   // onder de kaart de kleinste stand van de keuzes, zodat kaart en keuzes samen op het scherm passen
   var invoer = antwoordInvoer(Object.assign({}, props, { size: "tiny" }), ref);
   return (
-    <div>
+    // data-kaart-toon en data-kaart-onder: met keuzes meet de kaart de hoogte van de keuzes en vult de ruimte erboven (Dick 02-12-2026)
+    <div data-kaart-toon="1">
       <KaartGrens>
         <Suspense fallback={<div role="status" style={{ height: toonHoogte(), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>{"Kaart laden\u2026"}</div>}>
-          <KaartAntwoord key={"toon-" + props.breukKey} vraag={props.vraag} feedback={props.feedback} selected={props.selected} disabled={true} toon={true} />
+          <KaartAntwoord key={"toon-" + props.breukKey} vraag={props.vraag} feedback={props.feedback} selected={props.selected} disabled={true} toon={true} vul={props.inputType !== "naam"} />
         </Suspense>
       </KaartGrens>
-      <div style={{ marginTop: 10 }}>{invoer}</div>
+      <div data-kaart-onder="1" style={{ marginTop: 10 }}>{invoer}</div>
     </div>
   );
 });

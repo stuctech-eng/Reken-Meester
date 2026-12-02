@@ -29,6 +29,7 @@ import { STEDEN_EUROPA } from "./items/hoofdsteden-europa.js";
 import { GRENS_EUROPA } from "./items/grens-europa.js";
 import { WERELDDELEN } from "./items/werelddelen.js";
 import { pakUit, pakDeelUit } from "./kaart/bogen.js";
+import { SOORTEN } from "./soorten.js";
 import { maakDoelen } from "./kaart/tikregel.js";
 import { ringDelen } from "./kaart/beeld.js";
 import { HOOFDSTEDEN_NLBE } from "./afgeleid/hoofdsteden-nlbe.js";
@@ -102,6 +103,12 @@ export function twijfel(type, van, naar) {
   if (t && t.richting === "terug") return !!TWIJFEL[t.inverse + "|" + naar + "|" + van];
   return !!TWIJFEL[type + "|" + van + "|" + naar];
 }
+
+// Water (Dick 02-12-2026): een item van een soort uit de groep water (zee, meer, zeearm, zeestraat, ook een rivier als vlak). Op de
+// kaart tekent een watervlak altijd blauw, zodat je ziet dat het water is; gevraagd krijgt het een oranje rand (KaartAntwoord, benoem)
+var WATERSOORT = {};
+SOORTEN.forEach(function(s) { if (s.groep === "water") WATERSOORT[s.id] = true; });
+export function isWater(id) { var it = KB[id]; return !!(it && WATERSOORT[it.soort]); }
 
 export function naamVan(id) {
   var it = KB[id];
@@ -209,7 +216,7 @@ export function punt(id) {
 }
 
 // De sjablonen (plan T3 par. 3.4; T5a: wijs-relatie, niet-bij, richting, afstand, keten)
-var BRON = { laag: laag, kaart: kaart, item: item, punt: punt, meetIds: meetIds, naamVan: naamVan, namenVan: namenVan, omhulling: omhulling, relaties: relaties, ids: ids, buren: buren, twijfel: twijfel };
+var BRON = { laag: laag, kaart: kaart, item: item, isWater: isWater, punt: punt, meetIds: meetIds, naamVan: naamVan, namenVan: namenVan, omhulling: omhulling, relaties: relaties, ids: ids, buren: buren, twijfel: twijfel };
 var SJABLONEN = {
   "wijs-aan": maakWijsAan(BRON), "benoem": maakBenoem(BRON), "relatie": maakRelatie(BRON),
   "wijs-relatie": maakWijsRelatie(BRON), "niet-bij": maakNietBij(BRON), "richting": maakRichting(BRON), "afstand": maakAfstand(BRON), "keten": maakKeten(BRON),
