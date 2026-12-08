@@ -5,7 +5,7 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/kennis/test-geschiedenis-chromium.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - Home: het vak "Kennis & Geschiedenis" naast Rekenen, Wiskunde en Topografie; daarin de modus Nederlandse geschiedenis;
-//   - het modusscherm: de vaardigheden gs01 en gs02; het laadt de gegevens van Geschiedenis en geen kaart;
+//   - het modusscherm: de vaardigheden gs01 tot en met gs07; het laadt de gegevens van Geschiedenis en geen kaart;
 //   - per vaardigheid (390 x 844): 12 vragen, elk goed beantwoord ("Goed zo"), alleen vragen met de status akkoord, keuzes in beeld;
 //   - een fout antwoord: "Antwoord: <het goede antwoord>" in tekst, de uitleg met "Bron: Canon van Nederland", het goede antwoord
 //     groen en "Volgende vraag" in beeld;
@@ -17,13 +17,14 @@ var path = require("path");
 var URL = process.argv[2], MAP = process.argv[3];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
-var VAARDIGHEDEN = ["De tien tijdvakken", "Tijd van televisie en computer"];
+var LIJST = [["De tien tijdvakken", "gs01"], ["Tijd van televisie en computer", "gs02"], ["Tijd van wereldoorlogen", "gs03"], ["Pruiken en revoluties, burgers en stoommachines", "gs04"], ["Tijd van ontdekkers en hervormers", "gs05"], ["Tijd van regenten en vorsten", "gs06"], ["Van jagers en boeren tot steden en staten", "gs07"]];
+var VAARDIGHEDEN = LIJST.map(function(x) { return x[0]; });
 
 (async function() {
   var root = path.resolve(__dirname, "..", "..");
   var B = (await import(path.join(root, "src/core/kennis/geschiedenis-nl.js"))).default;
-  var ANTWOORD = {};
-  B.vragen.forEach(function(v) { if (v.status === "akkoord") ANTWOORD[v.vraag] = v.antwoord; });
+  var ANTWOORD = {}, AANTAL = {};
+  B.vragen.forEach(function(v) { if (v.status === "akkoord") { ANTWOORD[v.vraag] = v.antwoord; AANTAL[v.vaardigheid] = (AANTAL[v.vaardigheid] || 0) + 1; } });
   eis(Object.keys(ANTWOORD).length > 0, "er zijn vragen met status akkoord");
 
   var b = await playwright.chromium.launch(), paginaFouten = [];
@@ -79,25 +80,25 @@ var VAARDIGHEDEN = ["De tien tijdvakken", "Tijd van televisie en computer"];
   var m = await nieuw(390, 844);
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
-  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de twee vaardigheden");
+  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de zeven vaardigheden");
   eis(m.stukken.indexOf("geschiedenis-nl") >= 0 && m.stukken.every(function(k) { return k === "geschiedenis-nl" || k === "motor"; }), "modusscherm: de gegevens van Geschiedenis geladen, geen kaart (" + m.stukken.join(", ") + ")");
   if (MAP) await m.screenshot({ path: MAP + "/gs-modus.png" });
   await m.close();
 
   // 2 per vaardigheid
   for (var vi = 0; vi < VAARDIGHEDEN.length; vi++) {
-    var naamV = VAARDIGHEDEN[vi], p = await nieuw(390, 844);
+    var naamV = VAARDIGHEDEN[vi], p = await nieuw(390, 844), aantal = Math.min(12, (AANTAL[LIJST[vi][1]] || 0) - 1);
     await modus(p);
     await p.getByText(naamV, { exact: true }).first().click(); await p.waitForTimeout(1500);
     eis(!(await p.locator("[role=region][aria-label=Kladblok]").count()) && !(await p.getByText("Kladblok", { exact: true }).count()), naamV + ": geen kladblok");
     var goed = 0, mis = [], kf = [];
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < aantal; i++) {
       var r = await beantwoord(p, true);
       if (r.goed) goed++; else mis.push(r.tekst + " (" + (r.antwoord || "onbekend of niet akkoord") + ")");
       if (r.keuzes && (r.keuzes.aantal < 2 || !r.keuzes.inBeeld)) kf.push(r.tekst);
       if (MAP && i < 2) await p.screenshot({ path: MAP + "/gs" + (vi + 1) + "-" + i + ".png" });
     }
-    eis(goed === 12, naamV + ": 12 vragen goed, alleen vragen met status akkoord (" + goed + "; " + mis.join(" | ") + ")");
+    eis(aantal > 0 && goed === aantal, naamV + ": " + aantal + " vragen goed, alleen vragen met status akkoord (" + goed + "; " + mis.join(" | ") + ")");
     eis(kf.length === 0, naamV + ": de keuzes in beeld (" + kf.join(" | ") + ")");
     var f = await beantwoord(p, false);
     if (MAP) await p.screenshot({ path: MAP + "/gs" + (vi + 1) + "-fout.png" });
