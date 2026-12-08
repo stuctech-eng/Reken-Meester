@@ -15,8 +15,8 @@ export var LADER_GESCHIEDENIS_NL = maakLader(BRON);
 // onderdelen: een onderdeel (de vragen van de vaardigheid uit de gegevens); de sessie van Topografie (topo/sessie.js) verwacht het veld
 var VRAGEN = [{ soort: "vragen" }];
 var DEFS = [
-  { id: "gs01", label: "De tien tijdvakken", desc: "De tijdvakken in volgorde, met hun jaren", minCorrect: 12, onderdelen: VRAGEN },
-  { id: "gs02", label: "Tijd van televisie en computer", desc: "De elf vensters van de Canon vanaf 1950", minCorrect: 30, onderdelen: VRAGEN },
+  { id: "gs01", label: "De tien tijdvakken", desc: "De tijdvakken in volgorde, met hun jaren", minCorrect: 14, onderdelen: VRAGEN },
+  { id: "gs02", label: "Tijd van televisie en computer", desc: "De elf vensters van de Canon vanaf 1950", minCorrect: 25, onderdelen: VRAGEN },
 ];
 
 var HULP = {
