@@ -10,8 +10,10 @@ import { laadTopo } from "../core/topo/laden.js";
 // iets te laden. Bij een fout een zichtbare melding, met "Opnieuw" en "Terug".
 // opGeladen (optioneel, plan T4 par. 5.2): na het laden en voor het oefenscherm, bijvoorbeeld om de sessie van Topografie te starten
 // met de opgeslagen itemstand. Een fout daarin geeft dezelfde melding.
-export default function ModusLader({ kaarten, delen, onBack, opGeladen, children }) {
-  var nodig = !!(kaarten && kaarten.length);
+// lader (optioneel, Kennis & Geschiedenis, plan G1): { laad, start } van kennis/laden.js; dan laadt lader.laad() in plaats van de
+// kaarten, met de tekst "Laden…". Zonder lader precies zoals voorheen.
+export default function ModusLader({ kaarten, lader, delen, onBack, opGeladen, children }) {
+  var nodig = !!(lader || (kaarten && kaarten.length));
   var st = useState(nodig ? "laden" : "klaar"), stand = st[0], setStand = st[1];
   var ft = useState(null), fout = ft[0], setFout = ft[1];
   var pg = useState(0), poging = pg[0], setPoging = pg[1];
@@ -24,10 +26,11 @@ export default function ModusLader({ kaarten, delen, onBack, opGeladen, children
     // T5c: delen = { nodig, vooruit } (kaartdelen.js): eerst de nodige delen; daarna, zonder te wachten, de delen voor de vaardigheid
     // daarna (een fout daarbij is geen fout van het scherm: die delen komen anders bij de volgende keer)
     var nodigeDelen = (delen && delen.nodig) || [], vooruit = (delen && delen.vooruit) || [];
-    Promise.all([laadTopo(kaarten, nodigeDelen), import("./answer/KaartAntwoord.jsx")]).then(function() {
+    var laden = lader ? [lader.laad()] : [laadTopo(kaarten, nodigeDelen), import("./answer/KaartAntwoord.jsx")];
+    Promise.all(laden).then(function() {
       if (opGeladen) opGeladen();
       if (!weg) setStand("klaar");
-      if (vooruit.length) laadTopo(kaarten, vooruit).then(null, function() {});
+      if (!lader && vooruit.length) laadTopo(kaarten, vooruit).then(null, function() {});
     }).then(null, function(e) { if (!weg) { setFout(e && e.message ? e.message : String(e)); setStand("fout"); } });
     return function() { weg = true; };
   }, [nodig, poging]);
@@ -37,10 +40,10 @@ export default function ModusLader({ kaarten, delen, onBack, opGeladen, children
   return (
     <Screen>
       <div style={{ padding: "calc(env(safe-area-inset-top) + 32px) 16px 16px", textAlign: "center" }}>
-        {stand === "laden" && <div role="status" style={{ fontWeight: 800, fontSize: 18, color: A.text }}>{"Kaart laden…"}</div>}
+        {stand === "laden" && <div role="status" style={{ fontWeight: 800, fontSize: 18, color: A.text }}>{lader ? "Laden…" : "Kaart laden…"}</div>}
         {stand === "fout" && (
           <div role="alert">
-            <div style={{ fontWeight: 800, fontSize: 18, color: A.error, marginBottom: 8 }}>{"De kaart kon niet laden."}</div>
+            <div style={{ fontWeight: 800, fontSize: 18, color: A.error, marginBottom: 8 }}>{lader ? "Het onderdeel kon niet laden." : "De kaart kon niet laden."}</div>
             <div style={{ fontSize: 14, color: A.textSoft, marginBottom: 16, wordBreak: "break-word" }}>{fout}</div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               <button type="button" style={knop} onClick={function() { setPoging(poging + 1); }}>{"Opnieuw"}</button>

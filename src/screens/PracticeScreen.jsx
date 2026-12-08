@@ -651,7 +651,8 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
   var invoerSoort = inputInfo.inputType === "kaart" ? "kaart" : typeMode ? inputInfo.inputType : "choice";
   // Kladblok (plan K1): niet bij Topografie (een modus met kaarten): daar valt niets uit te rekenen (Dick 01-12-2026), en bij
   // aanwijzen heeft de kaart de hele hoogte nodig
-  var topoModus = !!(getSubject(subjectId) && getSubject(subjectId).kaarten);
+  // Kennis & Geschiedenis (plan G1, geenKladblok): ook geen kladblok, en na een fout naar beneden, zoals Vlaggen
+  var topoModus = !!(getSubject(subjectId) && (getSubject(subjectId).kaarten || getSubject(subjectId).geenKladblok));
   // Topografie zonder kaart (Vlaggen): na een fout naar beneden, zodat de tip en "Volgende vraag" in beeld komen, zoals
   // KaartAntwoord dat bij een kaart doet (na het inschuiven van de tip, daarom met een korte wachttijd; Dick 02-12-2026)
   useEffect(function() {

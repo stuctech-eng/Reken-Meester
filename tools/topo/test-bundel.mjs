@@ -13,6 +13,8 @@
 //   - productie en preview: de modus topo_nlbe staat in de app (sinds 25-11-2026, na T4);
 //   - met TOPO_UIT=1: Topografie staat niet in de app (de modus is weggelaten bij het bouwen);
 //   - de groei van de standaardbundel tegen de vorige commit (BASIS, optioneel: een map met een build van die commit) in bytes.
+//   - Kennis & Geschiedenis (G1): uit src/core/kennis/ alleen laden.js en vaardigheden-geschiedenis.js in de standaardbundel; de
+//     motor, de sjablonen en de gegevens in een bundel die pas met import() laadt.
 // Mutant: een statische import van KaartAntwoord in het oefenscherm moet de eerste eis laten falen.
 
 import path from "path";
@@ -22,6 +24,8 @@ import { fileURLToPath } from "url";
 import { build } from "vite";
 
 var HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, "..", "..");
+// Kennis & Geschiedenis (plan G1): uit src/core/kennis/ alleen de lader en de beschrijving van de vaardigheden in de standaardbundel
+var KENNIS_TOEGESTAAN = ["src/core/kennis/laden.js", "src/core/kennis/vaardigheden-geschiedenis.js"];
 var TOEGESTAAN = ["src/core/topo/beheersing.js", "src/core/topo/kaartdelen.js", "src/core/topo/laden.js", "src/core/topo/vaardigheden-nlbe.js", "src/core/topo/vaardigheden-europa.js", "src/core/topo/vaardigheden-vlaggen.js", "src/core/topo/zichtbaar.js"];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
@@ -61,14 +65,14 @@ function standaard(chunks) {
 function controleer(naam, chunks) {
   var std = standaard(chunks), mods = [];
   std.forEach(function(c) { Object.keys(c.modules).forEach(function(m) { mods.push(rel(m)); }); });
-  var verboden = mods.filter(function(m) { return (m.indexOf("src/core/topo/") === 0 && TOEGESTAAN.indexOf(m) < 0) || /KaartAntwoord\.jsx$/.test(m); });
+  var verboden = mods.filter(function(m) { return (m.indexOf("src/core/topo/") === 0 && TOEGESTAAN.indexOf(m) < 0) || (m.indexOf("src/core/kennis/") === 0 && KENNIS_TOEGESTAAN.indexOf(m) < 0) || /KaartAntwoord\.jsx$/.test(m); });
   return { std: std, mods: mods, verboden: verboden };
 }
 
 var preview = await bouw("preview", false), r = controleer("preview", preview);
 eis(r.verboden.length === 0, "preview: niets uit src/core/topo/ (behalve laden, vaardigheden, zichtbaar) of KaartAntwoord in de standaardbundel: " + r.verboden.join(", "));
 var lazyMods = {}; preview.forEach(function(c) { if (r.std.indexOf(c) < 0) Object.keys(c.modules).forEach(function(m) { lazyMods[rel(m)] = c.fileName; }); });
-["src/core/topo/data.js", "src/core/topo/items/landen.js", "src/core/topo/sjablonen/wijs-aan.js", "src/core/topo/kaart/tikregel.js", "src/core/topo/kaart/bogen.js", "src/core/topo/kaart/beeld.js", "src/core/topo/kaarten/nlbe-basis.js", "src/core/topo/kaarten/nlbe-water.js", "src/core/topo/kaarten/nlbe-gebieden.js", "src/core/topo/kaarten/nlbe-grens.js", "src/components/answer/KaartAntwoord.jsx"].forEach(function(m) {
+["src/core/topo/data.js", "src/core/topo/items/landen.js", "src/core/topo/sjablonen/wijs-aan.js", "src/core/topo/kaart/tikregel.js", "src/core/topo/kaart/bogen.js", "src/core/topo/kaart/beeld.js", "src/core/topo/kaarten/nlbe-basis.js", "src/core/topo/kaarten/nlbe-water.js", "src/core/topo/kaarten/nlbe-gebieden.js", "src/core/topo/kaarten/nlbe-grens.js", "src/components/answer/KaartAntwoord.jsx", "src/core/kennis/motor.js", "src/core/kennis/sjablonen.js", "src/core/kennis/geschiedenis-nl.js"].forEach(function(m) {
   eis(!!lazyMods[m], "preview: " + m + " zit in een bundel die pas met import() laadt");
 });
 eis(!lazyMods["src/core/topo/kaarten/nlbe.js"] && r.mods.indexOf("src/core/topo/kaarten/nlbe.js") < 0, "preview: de volledige kaart nlbe zit in geen bundel");
@@ -76,6 +80,7 @@ var deelBundels = ["nlbe-basis", "nlbe-water", "nlbe-gebieden", "nlbe-grens"].ma
 eis(deelBundels.every(function(b) { return !!b; }) && deelBundels.filter(function(b, i) { return deelBundels.indexOf(b) === i; }).length === 4, "preview: elk deel van de kaart nlbe in een eigen bundel: " + deelBundels.join(", "));
 var stdCode = r.std.map(function(c) { return c.code; }).join("\n");
 eis(stdCode.indexOf("topo_nlbe") >= 0, "preview: de modus topo_nlbe staat in de app");
+eis(stdCode.indexOf("gs_nederland") >= 0 && KENNIS_TOEGESTAAN.every(function(m) { return r.mods.indexOf(m) >= 0; }), "preview: de modus gs_nederland, met lader en vaardigheden, staat in de app");
 
 var prod = await bouw(undefined, false), p = controleer("productie", prod);
 eis(p.verboden.length === 0, "productie: niets uit src/core/topo/ (behalve de toegestane) of KaartAntwoord in de standaardbundel: " + p.verboden.join(", "));

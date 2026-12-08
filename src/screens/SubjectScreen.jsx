@@ -32,12 +32,14 @@ export default function SubjectScreen({ subjectId, save, onBack, onStartLevel, o
   // Topografie (plan T4 par. 7): de kennisitems van een vaardigheid komen uit de kaart; die laadt hier alvast op de achtergrond
   // (dan begint de sessie ook sneller). Tot hij er is, de balk van voor T4. Een laadfout: ook de balk van voor T4 (het oefenscherm
   // toont de fout, met Opnieuw).
+  // Kennis & Geschiedenis (plan G1): een modus met een lader laadt die, in plaats van kaarten
   var kaarten = subject && subject.kaarten;
+  var lader = subject && subject.lader;
   var tkState = useState(false), topoKlaar = tkState[0], setTopoKlaar = tkState[1];
   useEffect(function() {
-    if (!kaarten || !kaarten.length) return undefined;
+    if (!lader && (!kaarten || !kaarten.length)) return undefined;
     var weg = false;
-    laadTopo(kaarten).then(function() { if (!weg) setTopoKlaar(true); }, function() {});
+    (lader ? lader.laad() : laadTopo(kaarten)).then(function() { if (!weg) setTopoKlaar(true); }, function() {});
     return function() { weg = true; };
   }, [subjectId]);
   var topoItems = (save.topo && save.topo.items) || {};

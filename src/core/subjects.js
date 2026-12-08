@@ -22,8 +22,9 @@ import { TOPO_NLBE_SKILLS, TOPO_NLBE_ORDER, TOPO_NLBE_KAARTEN, topoNlbeDelen } f
 import { TOPO_EUROPA_SKILLS, TOPO_EUROPA_ORDER, TOPO_EUROPA_KAARTEN } from "./topo/vaardigheden-europa.js";
 import { TOPO_VLAGGEN_SKILLS, TOPO_VLAGGEN_ORDER, TOPO_VLAGGEN_KAARTEN } from "./topo/vaardigheden-vlaggen.js";
 import { TOPO_ZICHTBAAR } from "./topo/zichtbaar.js";
+import { GESCH_NL_SKILLS, GESCH_NL_ORDER, LADER_GESCHIEDENIS_NL } from "./kennis/vaardigheden-geschiedenis.js";
 
-// group: de hoofdgroep op Home ("rekenen" of "wiskunde"). sub: het tussenkopje binnen Rekenen
+// group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie" of "kennis"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
 export var SUBJECTS = [
   {
@@ -271,6 +272,23 @@ if (TOPO_ZICHTBAAR) {
   });
 }
 
+// Kennis & Geschiedenis (plan G1): de modus Nederlandse geschiedenis, deel G1-1 (gs01 en gs02). lader: laden en de sessie starten
+// (kennis/laden.js; ModusLader, App en SubjectScreen gebruiken die in plaats van de kaarten). geenKladblok: geen kladblok, en na een
+// fout antwoord schuift het scherm naar beneden, zoals bij Topografie (PracticeScreen).
+SUBJECTS.push({
+  id: "gs_nederland",
+  label: "Nederlandse geschiedenis",
+  icon: "NL",
+  color: "#92400e",
+  lightColor: "#fffbeb",
+  description: "De Canon van Nederland: tijdvakken, vensters en jaartallen",
+  available: true,
+  levels: 2,
+  group: "kennis",
+  lader: LADER_GESCHIEDENIS_NL,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -305,6 +323,7 @@ export var SUBJECT_SKILLS = {
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_nlbe = { skills: TOPO_NLBE_SKILLS, order: TOPO_NLBE_ORDER };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_europa = { skills: TOPO_EUROPA_SKILLS, order: TOPO_EUROPA_ORDER };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_vlaggen = { skills: TOPO_VLAGGEN_SKILLS, order: TOPO_VLAGGEN_ORDER };
+SUBJECT_SKILLS.gs_nederland = { skills: GESCH_NL_SKILLS, order: GESCH_NL_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {
