@@ -10,6 +10,18 @@ function datum(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s
 function url(s) { return typeof s === "string" && /^https:\/\/[^\s]+$/.test(s); }
 function tekst(s) { return typeof s === "string" && s.trim().length > 0; }
 
+// G1-2: de jaren van een tijdvak (grenzen tellen mee) en van de looptijd van een venster, voor de regel dat een afleider bij een
+// tijdvakvraag niet overlapt met de looptijd van het venster
+var GRENZEN = { "jagers-boeren": [-1e9, -3000], "grieken-romeinen": [-3000, 500], "monniken-ridders": [500, 1000], "steden-staten": [1000, 1500], "ontdekkers-hervormers": [1500, 1600], "regenten-vorsten": [1600, 1700], "pruiken-revoluties": [1700, 1800], "burgers-stoommachines": [1800, 1900], "wereldoorlogen": [1900, 1950], "televisie-computer": [1950, 1e9] };
+export function jarenVan(looptijd) {
+  var getallen = (looptijd.match(/\d+/g) || []).map(Number).filter(function(x) { return x > 31; });
+  if (!getallen.length) return null;
+  if (/voor Christus/.test(looptijd)) getallen = getallen.map(function(x) { return -x; });
+  var van = Math.min.apply(null, getallen), tot = Math.max.apply(null, getallen);
+  if (/^vanaf/.test(looptijd)) tot = 1e9;
+  return [van, tot];
+}
+
 // vaardigheden: de id's van de vaardigheden van de modus
 export function controleer(bron, vaardigheden) {
   var f = [];
@@ -69,7 +81,16 @@ export function controleer(bron, vaardigheden) {
       eis(!w || (w.dateringSoort !== "benaderend" && w.dateringSoort !== "vanaf-benaderend") || d.soort === "exact", naam + ": geen jaartal op een benaderende datering");
       eis(/^\d{3,4}$/.test(v.antwoord) && af.every(function(a) { return /^\d{3,4}$/.test(a.tekst); }), naam + ": jaartallen als keuzes");
     }
-    if (v.soort === "tijdvak" && w) eis(v.antwoord === tv[w.tijdvak].naam, naam + ": het tijdvak volgens de Canon");
+    if (v.soort === "tijdvak" && w) {
+      eis(v.antwoord === tv[w.tijdvak].naam, naam + ": het tijdvak volgens de Canon");
+      var jr = jarenVan(w.looptijd), opNaam = {};
+      bron.tijdvakken.forEach(function(t) { opNaam[t.naam] = t.sleutel; });
+      af.forEach(function(a) {
+        var g = GRENZEN[opNaam[a.tekst]];
+        eis(!!g, naam + ": afleider " + a.tekst + " is een tijdvak");
+        eis(!g || !jr || jr[0] > g[1] || jr[1] < g[0], naam + ": afleider " + a.tekst + " overlapt niet met de looptijd van het venster (" + w.looptijd + ")");
+      });
+    }
     if (v.status === "akkoord") {
       var c = v.controle || {};
       eis(tekst(c.eigenAntwoord) && Array.isArray(c.eigenBronnen) && c.eigenBronnen.length > 0 && c.eigenBronnen.every(url), naam + ": het eigen antwoord en de eigen bronnen van de controleur");

@@ -100,7 +100,7 @@ eis(!!mutGezien["t-concept"], "controle op de test: met alle vragen akkoord doet
 var s = SUB.getSubject("gs_nederland");
 eis(s.id === "gs_nederland" && s.group === "kennis" && s.geenKladblok === true && !s.kaarten, "de modus: groep kennis, geen kladblok, geen kaarten");
 eis(typeof s.lader.laad === "function" && typeof s.lader.start === "function", "de modus heeft een lader");
-eis(SUB.getSkillOrder("gs_nederland").join() === "gs01,gs02", "de vaardigheden gs01 en gs02");
+eis(SUB.getSkillOrder("gs_nederland").join() === "gs01,gs02,gs03,gs04,gs05,gs06,gs07", "de vaardigheden gs01 tot en met gs07");
 var sk = SUB.getSkill("gs_nederland", "gs01");
 eis(sk.itemVoorwaarde === true && typeof sk.opAntwoord === "function" && typeof sk.uitlegBijFout === "function" && typeof sk.kennisSleutels === "function" && typeof sk.extraVoorwaarde === "function" && sk.niveau === "B", "de haken van de vaardigheid");
 await s.lader.laad();

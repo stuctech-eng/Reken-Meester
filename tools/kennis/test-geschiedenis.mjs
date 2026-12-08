@@ -12,7 +12,7 @@
 
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
-import { controleer } from "./controle.mjs";
+import { controleer, jarenVan } from "./controle.mjs";
 import { maakFixture } from "./fixture.mjs";
 
 var HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HIER, "..", "..");
@@ -34,11 +34,18 @@ eis(B.vensters.reduce(function(s, w) { return s + w.hoofdlijnen.length; }, 0) ==
 eis(B.vensters.filter(function(w) { return w.paginaStand === "live"; }).length === 21 && B.vensters.filter(function(w) { return w.paginaStand === "cache"; }).length === 29, "21 pagina's live, 29 uit een opgeslagen kopie");
 eis(B.vensters.filter(function(w) { return w.tijdvak === "televisie-computer"; }).map(function(w) { return w.nr; }).join() === "40,41,42,43,44,45,46,47,48,49,50", "tijdvak 10: vensters 40 tot en met 50");
 function w(nr) { return B.vensters[nr - 1]; }
+eis(String(jarenVan("± 5500 voor Christus")) === "-5500,-5500" && String(jarenVan("47 - ± 350")) === "47,350" && String(jarenVan("vanaf 1950")) === "1950,1000000000" && String(jarenVan("1 februari 1953")) === "1953,1953", "de jaren van een looptijd");
 eis(w(40).slug === "watersnood" && w(40).looptijd === "1 februari 1953" && w(40).dateringSoort === "exact" && w(40).hoofdlijnen.join() === "delta", "steekproef: de watersnood");
 eis(w(42).looptijd === "vanaf ± 1880" && w(42).dateringSoort === "vanaf-benaderend", "steekproef: haven van Rotterdam");
 eis(w(11).looptijd === "1566 - 1581" && w(11).tijdvak === "ontdekkers-hervormers", "steekproef: de Opstand");
 eis(w(1).looptijd === "± 5500 voor Christus" && w(1).dateringSoort === "benaderend", "steekproef: Trijntje");
 eis(w(3).hoofdlijnen.length === 7, "steekproef: de Romeinse Limes in alle zeven hoofdlijnen");
+
+// per vaardigheid: minCorrect is het aantal vragen (elk kennisitem moet beheerst zijn)
+VG.GESCH_NL_DEFS.forEach(function(d) {
+  var aantal = B.vragen.filter(function(v) { return v.vaardigheid === d.id && v.status !== "afgekeurd"; }).length;
+  eis(aantal > 0 && d.minCorrect === aantal, d.id + ": minCorrect " + d.minCorrect + " is het aantal vragen (" + aantal + ")");
+});
 
 // de regels, op de echte gegevens
 var echt = controleer(B, ORDER);
@@ -63,6 +70,8 @@ mutant("ontbrekende canonUrl van een venster", function(m) { m.vensters[39].cano
 mutant("akkoord zonder eigen antwoord van de controleur", function(m) { m.vragen[0].controle.eigenAntwoord = ""; });
 mutant("akkoord met een ander eigen antwoord en geen afhandeling", function(m) { m.vragen[0].controle.eigenAntwoord = "iets anders"; });
 mutant("verkeerd tijdvak bij een tijdvakvraag", function(m) { var v = m.vragen[0]; v.soort = "tijdvak"; v.antwoord = "Tijd van wereldoorlogen"; v.controle.eigenAntwoord = v.antwoord; });
+mutant("tijdvakafleider die overlapt met de looptijd van het venster", function(m) { var v = m.vragen[0]; v.venster = 24; v.bronnen[0].url = m.vensters[23].canonUrl; v.soort = "tijdvak"; v.antwoord = "Tijd van pruiken en revoluties"; v.controle.eigenAntwoord = v.antwoord; v.afleiders = [{ tekst: "Tijd van burgers en stoommachines", reden: "x" }, { tekst: "Tijd van regenten en vorsten", reden: "x" }, { tekst: "Tijd van wereldoorlogen", reden: "x" }]; });
+mutant("tijdvakafleider die geen tijdvak is", function(m) { var v = m.vragen[0]; v.venster = 24; v.bronnen[0].url = m.vensters[23].canonUrl; v.soort = "tijdvak"; v.antwoord = "Tijd van pruiken en revoluties"; v.controle.eigenAntwoord = v.antwoord; v.afleiders = [{ tekst: "De Gouden Eeuw", reden: "x" }, { tekst: "Tijd van regenten en vorsten", reden: "x" }, { tekst: "Tijd van wereldoorlogen", reden: "x" }]; });
 mutant("onbekende status", function(m) { m.vragen[0].status = "klaar"; });
 mutant("eerder met drie afleiders", function(m) { var v = m.vragen[6]; v.afleiders = [{ tekst: "x", reden: "x" }, { tekst: "y", reden: "y" }, { tekst: "z", reden: "z" }]; });
 mutant("tijdvakken niet oplopend", function(m) { m.vensters[0].tijdvak = "televisie-computer"; });
