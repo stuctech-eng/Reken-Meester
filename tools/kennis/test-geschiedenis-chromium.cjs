@@ -40,7 +40,11 @@ var VAARDIGHEDEN = LIJST.map(function(x) { return x[0]; });
     await p.getByText(/Kennis & Geschiedenis/).first().click(); await p.waitForTimeout(300);
     await p.getByText(/Nederlandse geschiedenis/).first().click(); await p.waitForTimeout(1500);
   }
-  async function vraagTekst(p) { return p.evaluate(function() { var e = Array.prototype.slice.call(document.querySelectorAll("div")).filter(function(x) { return /\?$/.test(x.textContent.trim()) && !x.children.length; })[0]; return e ? e.textContent.trim() : ""; }); }
+  // de vraag: een tekst die op een vraagteken eindigt en een bekende vraag is (de naam "Wat was eerder?" van gs08 eindigt ook op ?)
+  async function vraagTekst(p) {
+    var ts = await p.evaluate(function() { return Array.prototype.slice.call(document.querySelectorAll("div")).filter(function(x) { return /\?$/.test(x.textContent.trim()) && !x.children.length; }).map(function(x) { return x.textContent.trim(); }); });
+    return ts.filter(function(t) { return ANTWOORD[t] !== undefined; })[0] || ts[0] || "";
+  }
   async function keuzes(p, juist) {
     return p.evaluate(function(j) {
       var bs = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(b) { return b.textContent.trim() === j; });
