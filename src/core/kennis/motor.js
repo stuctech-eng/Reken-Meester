@@ -8,6 +8,9 @@
 // gescheiden van die van Topografie, in dezelfde opslag (save.topo.items).
 // Een vaardigheid (def): { id }; haar vragen zijn de vragen met vaardigheid === def.id. Voor de sessie (topo/sessie.js) is elke
 // vraag een combinatie { o: 0, id: <vraag-id> }.
+// Ook voor andere kennisbronnen dan geschiedenis (plan NT1 par. 11, NT3): bron.voorvoegsel (standaard "gs:") en bron.bronVorm
+// "lijst" (de bronregel noemt alleen de bronnen van de vraag, zonder Canon). Zonder die velden werkt de motor precies als voorheen
+// (tools/kennis/test-vergelijking.mjs).
 
 import { maakSessie } from "../topo/sessie.js";
 import { allesMinstensInOntwikkeling, telling } from "../topo/beheersing.js";
@@ -22,9 +25,10 @@ export function maakMotor(bron) {
   var AKKOORD = bron.vragen.filter(function(v) { return v.status === STATUS_IN_APP; });
   AKKOORD.forEach(function(v) { VRAAG[v.id] = v; });
   var VENSTER = {};
-  bron.vensters.forEach(function(w) { VENSTER[w.nr] = w; });
+  (bron.vensters || []).forEach(function(w) { VENSTER[w.nr] = w; });
+  var PREFIX = bron.voorvoegsel || VOORVOEGSEL;
 
-  function sleutelVan(id) { var v = VRAAG[id]; return v ? VOORVOEGSEL + v.id + "|" + LETTER[v.soort] : null; }
+  function sleutelVan(id) { var v = VRAAG[id]; return v ? PREFIX + v.id + "|" + LETTER[v.soort] : null; }
   function combinaties(def) { return AKKOORD.filter(function(v) { return v.vaardigheid === def.id; }).map(function(v) { return { o: 0, id: v.id }; }); }
   function sleutelsVan(o, id) { var s = sleutelVan(id); return s ? [s] : []; }
   var SLEUTELS = {};
@@ -37,6 +41,7 @@ export function maakMotor(bron) {
 
   // De bron bij de uitleg: het venster van de Canon, en de onafhankelijke bron(nen)
   function bronTekst(v) {
+    if (bron.bronVorm === "lijst") return "Bron: " + (v.bronnen || []).map(function(b) { return b.naam; }).join("; ") + ".";
     var w = v.venster ? VENSTER[v.venster] : null;
     var delen = [w ? "Canon van Nederland, venster " + w.naam : "Canon van Nederland"];
     // "eerder" (G1-3): twee vensters

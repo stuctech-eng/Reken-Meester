@@ -139,12 +139,34 @@ DEFS.forEach(function(d) {
     }
     if (/^vt-/.test(c2)) eis(q.taalUitleg.indexOf(tweedeStemloos(w.inf) ? "dus -te" : "dus -de") >= 0, naam + ": uitleg kiest -te of -de zoals de tweede uitwerking");
     if (c2 === "vd" || c2 === "pvvd-vd") eis((q.taalUitleg.indexOf("zonder ge-") >= 0) === (ZONDER_GE.indexOf(w.inf) >= 0), naam + ": uitleg over ge- klopt");
-    if (/^typ:/.test(c[1])) {
-      eis(q.inputType === "naam" && q.gradingRule === "naam_varianten" && q.alleenTypen === true && q.namen.juist[0] === q.answer, naam + ": typen met het tekstvak");
-      eis(q.namen.anderen.length === q.choices.length - 1, naam + ": de foute vormen staan bij anderen (geen melding bijna goed)");
-    } else eis(q.inputType === "choice", naam + ": kiezen");
+    // elke vraag kan getypt worden (schakelaar Kiezen | Typen, NT3); alleen Meesterschap (typ:) is altijd typen
+    eis(q.inputType === "naam" && q.gradingRule === "naam_varianten" && q.namen.juist.length === 1 && q.namen.juist[0] === q.answer, naam + ": typen met het tekstvak");
+    eis(q.namen.anderen.length === q.choices.length - 1 && q.namen.anderen.every(function(a) { return a.length === 1 && a[0] !== q.answer && q.choices.indexOf(a[0]) >= 0; }), naam + ": de foute vormen staan bij anderen (geen melding bijna goed)");
+    eis((q.alleenTypen === true) === /^typ:/.test(c[1]), naam + ": alleenTypen alleen bij Meesterschap");
   });
 });
+
+// ---------- de schakelaar Kiezen | Typen (NT3) ----------
+var IR = await import("../../src/core/inputResolve.js");
+var AC = await import("../../src/core/answerCheck.js");
+eis(IR.typingAvailableFor("nl_spelling") === true, "Spelling heeft de schakelaar Kiezen | Typen");
+eis(/werkwoordsvorm/.test(AC.typeHint("nl_spelling")), "eigen uitleg onder de schakelaar");
+var M2 = maakMotor(W);
+M2.startSessie({}, "2026-12-12");
+var dTs01 = DEFS[0], dTs07 = DEFS[6];
+var q1 = M2.maak(dTs01, [dTs01]);
+eis(IR.resolveInput("nl_spelling", "ts01", q1).inputType === "naam", "inputResolve: een vraag van ts01 is te typen");
+eis(q1.kennis.typ === q1.kennis.sleutel.replace("|", "|typ:"), "getypt bij ts01: het typ-item van dezelfde vorm (" + q1.kennis.typ + ")");
+var r1 = M2.opAntwoord(q1, true, "naam");
+eis(r1.sleutel === q1.kennis.typ && r1.ook[0] === q1.kennis.sleutel && r1.opties === false, "getypt antwoord telt voor het typ-item en het keuze-item");
+var r2 = M2.opAntwoord(M2.maak(dTs01, [dTs01]), true, "choice");
+eis(r2.sleutel.indexOf("|typ:") < 0 && r2.opties === true, "gekozen antwoord telt alleen voor het keuze-item");
+var q7 = M2.maak(dTs07, [dTs07]);
+eis(q7.kennis.typ === undefined && q7.alleenTypen === true, "Meesterschap: altijd typen, het eigen typ-item");
+// elk typ-item van ts01 tot en met ts06 bestaat als item van Meesterschap of is een nieuw, eigen item (geen botsing met keuze-items)
+var keuzeSleutels = [];
+DEFS.slice(0, 6).forEach(function(d) { keuzeSleutels = keuzeSleutels.concat(M.sleutelsVanDef(d)); });
+eis(keuzeSleutels.every(function(s) { return s.indexOf("|typ:") < 0; }), "keuze-items hebben geen typ: in de sleutel");
 
 // ---------- de sleutels ----------
 var alle = [];

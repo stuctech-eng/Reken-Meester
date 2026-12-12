@@ -93,6 +93,8 @@ GEMAAKT.list.forEach(function(sk, i) {
   sk.opAntwoord = function(q, goed, invoer) { return taal(BRON).opAntwoord(q, goed, invoer); };
   sk.uitlegBijFout = function(q) { return taal(BRON).uitlegBijFout(q); };
   sk.itemVoorwaarde = true;
+  // De schakelaar Kiezen | Typen (inputResolve.js, typingAvailableFor): elke vraag van Spelling kan getypt worden
+  sk.typenNaam = true;
   sk.kennisSleutels = function() { return taal(BRON).sleutelsVanDef(def); };
   sk.extraVoorwaarde = function() { return taal(BRON).itemsOk(def); };
 });

@@ -9,8 +9,9 @@
 import { shuffle } from "../skills/helpers.js";
 
 // Het aantal afleiders per soort, en de letter van het kennisitem (plan G1 par. 6)
-export var AFLEIDERS = { jaartal: 3, feit: 3, tijdvak: 3, eerder: 1 };
-export var LETTER = { jaartal: "j", feit: "f", tijdvak: "t", eerder: "e" };
+// zin (Nederlandse taal, NT3): twee zinnen, de goede en de foute (1 afleider)
+export var AFLEIDERS = { jaartal: 3, feit: 3, tijdvak: 3, eerder: 1, zin: 1 };
+export var LETTER = { jaartal: "j", feit: "f", tijdvak: "t", eerder: "e", zin: "z" };
 
 // Een keuze die langer is dan dit: de kleinere letter op de knoppen (vraag.smallChoices, ChoiceGrid)
 var LANG = 12;

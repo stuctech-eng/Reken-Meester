@@ -485,6 +485,7 @@ export function quantityMaxDecimals(inputConfig) {
 
 // Uitleg onder de schakelaar Kiezen | Typen (per modus; anders de standaardtekst)
 var TYPE_HINT = {
+  nl_spelling:       "Je typt de werkwoordsvorm met het toetsenbord. Hoofdletters en spaties aan het begin en eind tellen niet mee; d, t of dt moet precies goed zijn.",
   geld:              "Je typt het bedrag met het cijferblok; met , typ je de centen. Munten, schatten en fout spotten blijven kiezen.",
   procenten:         "Je typt het antwoord met het cijferblok: procenten, getallen, bedragen, maten, het deel van een geheel (breukvak) en een verhouding (twee vakjes). Vergelijken, schatten en fout spotten blijven kiezen.",
   delen:             "Je typt het antwoord met het cijferblok; bij een deling met rest typ je de uitkomst en de rest in twee vakjes. Schatten en fout spotten blijven kiezen.",

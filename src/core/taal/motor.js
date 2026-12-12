@@ -44,16 +44,15 @@ export function maakMotor(bron) {
       tekstVraag: true,
       smallChoices: v.keuzes.some(function(k) { return k.length > 12; }),
     };
-    if (typ) {
-      // Typen (Meesterschap): het tekstvak van Topografie; de foute vormen staan bij "anderen", zodat ze fout zijn zonder de melding
-      // "bijna goed" (grading.js, naam_varianten). Hoofdletters en spaties aan de randen tellen niet mee (plan NT1 par. 7).
-      // alleenTypen: altijd typen, los van de schakelaar Kiezen | Typen (PracticeScreen); die schakelaar heeft deze modus niet
-      q.alleenTypen = true;
-      q.typHint = "Typ de vorm";
-      q.inputType = "naam";
-      q.gradingRule = "naam_varianten";
-      q.namen = { juist: [v.antwoord], anderen: v.keuzes.filter(function(k) { return k !== v.antwoord; }).map(function(k) { return [k]; }) };
-    }
+    // Typen: het tekstvak van Topografie; de foute vormen staan bij "anderen", zodat ze fout zijn zonder de melding "bijna goed"
+    // (grading.js, naam_varianten). Hoofdletters en spaties aan de randen tellen niet mee (plan NT1 par. 7).
+    // Elke vraag kan getypt worden: met de schakelaar Kiezen | Typen van de modus (zoals bij Rekenen; NT3, wens van Dick). Bij
+    // Kiezen blijven het de keuzes. De vaardigheden van Meesterschap (typ:) zijn altijd typen (alleenTypen).
+    q.typHint = "Typ de vorm";
+    q.inputType = "naam";
+    q.gradingRule = "naam_varianten";
+    q.namen = { juist: [v.antwoord], anderen: v.keuzes.filter(function(k) { return k !== v.antwoord; }).map(function(k) { return [k]; }) };
+    if (typ) q.alleenTypen = true;
     q.taalUitleg = v.uitleg + " Bron: " + bron.BRON.naam + ".";
     q.taalRegel = v.regel;
     return q;
@@ -75,6 +74,9 @@ export function maakMotor(bron) {
       }
       var q = oefenvraag(k.id);
       q.kennis = { sleutel: sleutelVan(k.id), defId: k.def.id, o: 0, id: k.id };
+      // Getypt bij een keuzevaardigheid (schakelaar op Typen): telt voor het typ-item van dezelfde vorm, en ook voor het keuze-item
+      // (topo/sessie.js, kennis.typ; zoals bij Topografie)
+      if (k.id.split("|")[1].indexOf("typ:") !== 0) q.kennis.typ = sleutelVan(k.id.replace("|", "|typ:"));
       if (k.def !== def) q.vanSkillId = k.def.id;
       SESSIE.gevraagd(q);
       return q;

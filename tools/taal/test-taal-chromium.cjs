@@ -10,7 +10,9 @@
 //     ts08 (het tekstvak "Typ de vorm"; hoofdletters tellen niet mee);
 //   - een fout antwoord: "Antwoord: <het goede antwoord>" in tekst, de uitleg met de regel en "Bron: Woordenlijst", en "Volgende vraag"
 //     in beeld; bij typen telt een vorm die een letter verschilt als fout, zonder "bijna goed";
-//   - op 320 x 568 en 428 x 926: 6 vragen goed; geen kladblok; geen fout van de pagina.
+//   - op 320 x 568 en 428 x 926: 6 vragen goed; geen kladblok; geen fout van de pagina;
+//   - de schakelaar Kiezen | Typen (NT3): standaard Kiezen; op Typen worden de vragen van ts01 tot en met ts06 getypt (tekstvak, eigen
+//     uitleg onder de schakelaar); terug op Kiezen weer de keuzes; de keuze blijft bewaard na herladen.
 
 var playwright = require("playwright");
 var path = require("path");
@@ -129,6 +131,33 @@ var LIJST = [["Ik, jij en hij", "ts01"], ["Stam op d of t", "ts02"], ["Word jij 
     eis(g2 === 6 && kf2.length === 0, maten[mi].join(" x ") + ": 6 vragen goed, de keuzes in beeld (" + g2 + "; " + kf2.join(" | ") + ")");
     await s.close();
   }
+
+  // 4 de schakelaar Kiezen | Typen
+  var sw = await nieuw(390, 844);
+  await modus(sw);
+  var radio = sw.locator("[role=radiogroup][aria-label='Antwoord geven'] [role=radio]");
+  eis((await radio.count()) === 2, "schakelaar Kiezen | Typen op het modusscherm");
+  eis((await sw.getByRole("radio", { name: "Kiezen" }).getAttribute("aria-checked")) === "true", "standaard Kiezen");
+  await sw.getByRole("radio", { name: "Typen" }).click(); await sw.waitForTimeout(300);
+  eis((await sw.getByText(/werkwoordsvorm met het toetsenbord/).count()) > 0, "Typen: de uitleg onder de schakelaar");
+  if (MAP) await sw.screenshot({ path: MAP + "/taal-schakelaar-typen.png", fullPage: true });
+  var naTypen = [["ts01", 0], ["ts04", 3], ["ts06", 5]];
+  for (var ti = 0; ti < naTypen.length; ti++) {
+    await sw.getByText(LIJST[naTypen[ti][1]][0], { exact: true }).first().click(); await sw.waitForTimeout(1500);
+    var gt = 0, nt = [];
+    for (var tj = 0; tj < 4; tj++) { var rt = await beantwoord(sw, true); if (rt.goed) gt++; if (!rt.typen) nt.push(rt.tekst); }
+    if (MAP && ti === 0) await sw.screenshot({ path: MAP + "/taal-typen-ts01.png" });
+    var ft = await beantwoord(sw, false), fto = ft.fout || {};
+    eis(gt === 4 && nt.length === 0, LIJST[naTypen[ti][1]][0] + " op Typen: 4 vragen getypt en goed (" + gt + "; " + nt.join(" | ") + ")");
+    eis(ft.typen && ft.goed === false && fto.antwoordTekst && !fto.bijna && /Bron: Woordenlijst/.test(fto.uitleg), LIJST[naTypen[ti][1]][0] + " op Typen: een foute vorm is fout, zonder bijna goed, met uitleg (" + JSON.stringify(fto) + ")");
+    await modus(sw);
+  }
+  eis((await sw.getByRole("radio", { name: "Typen" }).getAttribute("aria-checked")) === "true", "Typen blijft bewaard na herladen");
+  await sw.getByRole("radio", { name: "Kiezen" }).click(); await sw.waitForTimeout(300);
+  await sw.getByText(LIJST[0][0], { exact: true }).first().click(); await sw.waitForTimeout(1500);
+  var rk = await beantwoord(sw, true);
+  eis(!rk.typen && rk.goed, "terug op Kiezen: weer de keuzes");
+  await sw.close();
 
   eis(paginaFouten.length === 0, "geen fout van de pagina (" + paginaFouten.join(" | ") + ")");
   await b.close();
