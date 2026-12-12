@@ -72,7 +72,7 @@ function controleer(bron, bank) {
     }
     if (v.vaardigheid === "wb04") {
       if (v.antwoord !== lemma || !v.typen || v.typen[0] !== lemma || v.alleenTypen !== true) f.push(w + ": wb04: typen het woord");
-      if (it.betekenis.toLowerCase().indexOf(v.vraag.replace(/^Welk woord betekent: /, "").replace(/\?$/, "").toLowerCase()) !== 0) f.push(w + ": wb04: omschrijving past niet bij de taalbank");
+      if (it.betekenis.toLowerCase().indexOf(v.vraag.replace(/^Welk bijna vergeten woord betekent: /, "").replace(/\?$/, "").toLowerCase()) !== 0) f.push(w + ": wb04: omschrijving past niet bij de taalbank");
     } else if (v.alleenTypen) f.push(w + ": alleenTypen buiten wb04");
   });
   Object.keys(items).forEach(function(id) {
@@ -132,7 +132,7 @@ mutant("item ontbreekt in de taalbank", function(k) { k.vragen[0].item = "w-onbe
 mutant("betekenis in taalbank anders", function(k, b) { b.woorden.filter(function(w) { return w.id === k.vragen[0].item; })[0].betekenis = "iets anders"; });
 mutant("wb02: woord niet in de zin", function(k) { var v = k.vragen.filter(function(x) { return x.vaardigheid === "wb02"; })[0]; v.vraag = v.vraag.replace(/\? .*/, "? Een zin zonder het woord."); });
 mutant("wb04 niet altijd typen", function(k) { var v = k.vragen.filter(function(x) { return x.vaardigheid === "wb04"; })[0]; delete v.alleenTypen; });
-mutant("item akkoord, vraag niet", function(k, b) { b.woorden.filter(function(w) { return w.id === k.vragen[0].item; })[0].status = "akkoord"; });
+mutant("item akkoord, vraag niet", function(k, b) { var it = b.woorden.filter(function(w) { return w.id === k.vragen[0].item; })[0]; it.status = "akkoord"; k.vragen.forEach(function(v) { if (v.item === it.id) v.status = "zelf gecontroleerd"; }); });
 mutant("afleider zonder reden", function(k) { k.vragen[5].afleiders[1].reden = ""; });
 
 if (fouten.length) { console.log("test-woordenschat: FOUT: " + fouten.length + " van " + n + " mislukt"); fouten.slice(0, 30).forEach(function(t) { console.log("  - " + t); }); process.exit(1); }

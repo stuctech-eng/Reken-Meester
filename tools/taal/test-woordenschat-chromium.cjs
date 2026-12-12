@@ -131,6 +131,8 @@ var LIJST = [["Wat betekent dit woord?", "wb01"], ["Ander woord", "wb02"], ["Uit
   }
   if (MAP) await t.screenshot({ path: MAP + "/woordenschat-typen.png" });
   eis(gt === AANTAL.wb04, "Typ het woord: alles getypt en goed, hoofdletters tellen niet mee (" + gt + "; " + nt.join(" | ") + ")");
+  // tot er weer een vraag van Typ het woord staat (herhaling uit eerdere vaardigheden mag tussendoor komen)
+  for (var hi = 0; hi < 8 && !WB04[await vraagTekst(t)]; hi++) await beantwoord(t, true);
   var ft = await beantwoord(t, false), fto = ft.fout || {};
   eis(ft.typen && ft.goed === false && fto.antwoordTekst && !fto.bijna && /Bron: /.test(fto.uitleg), "Typ het woord: een ander woord typen is fout, zonder bijna goed, met uitleg (" + JSON.stringify(fto) + ")");
   await t.close();

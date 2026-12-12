@@ -42,7 +42,7 @@ var HULP = {
   },
   wb04: {
     strategy: "Eerst zeggen, dan schrijven",
-    tip: "Zeg het woord in gedachten en schrijf het dan klank voor klank. Let op dubbele medeklinkers, zoals in krakkemikkig en kattebelletje.",
+    tip: "Zeg het woord in gedachten en schrijf het dan klank voor klank. Let op dubbele medeklinkers, zoals in krakkemikkig en kattebelletje. Gevraagd wordt het bijna vergeten woord, niet een gewoon woord met dezelfde betekenis.",
     uitleg: "Bij Meesterschap schrijf je het woord zelf. Hoofdletters tellen niet mee. Een klein schrijffoutje telt als fout, maar de app zegt dan: bijna goed, let op de spelling.",
     voorbeeld: "omslachtig gedoe: rompslomp\nrustig wandelen: kuieren",
   },
