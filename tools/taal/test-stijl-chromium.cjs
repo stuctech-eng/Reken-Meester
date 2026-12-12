@@ -123,8 +123,15 @@ var LIJST = [["Dubbelop", "st01"], ["Verhaspeld", "st02"], ["Welk woord kan weg?
   await t.getByRole("radio", { name: "Typen" }).click(); await t.waitForTimeout(300);
   eis((await t.getByText(/typ je het overbodige woord/).count()) > 0, "Typen: de uitleg onder de schakelaar");
   await t.getByText("Welk woord kan weg?", { exact: true }).last().click(); await t.waitForTimeout(1500);
+  // herhaling uit een eerdere vaardigheid (sessie) mag tussendoor komen; die blijft kiezen
+  var ST03 = {};
+  S.vragen.forEach(function(v) { if (v.vaardigheid === "st03") ST03[v.vraag] = 1; });
   var gt = 0, nt = [];
-  for (var ti = 0; ti < AANTAL.st03; ti++) { var rt = await beantwoord(t, true); if (rt.goed && rt.typen) gt++; else nt.push(rt.tekst); }
+  for (var ti = 0; ti < AANTAL.st03 + 6 && gt < AANTAL.st03; ti++) {
+    var rt = await beantwoord(t, true);
+    if (ST03[rt.tekst] && rt.goed && rt.typen) gt++;
+    else if (ST03[rt.tekst] || rt.typen || !rt.goed) nt.push(rt.tekst);
+  }
   if (MAP) await t.screenshot({ path: MAP + "/stijl-typen.png" });
   eis(gt === AANTAL.st03, "Welk woord kan weg? op Typen: alles getypt en goed, hoofdletters tellen niet mee (" + gt + "; " + nt.join(" | ") + ")");
   var ft = await beantwoord(t, false), fto = ft.fout || {};
