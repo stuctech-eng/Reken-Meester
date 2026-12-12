@@ -5,7 +5,7 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/kennis/test-geschiedenis-chromium.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - Home: het vak "Kennis & Geschiedenis" naast Rekenen, Wiskunde en Topografie; daarin de modus Nederlandse geschiedenis;
-//   - het modusscherm: de vaardigheden gs01 tot en met gs07; het laadt de gegevens van Geschiedenis en geen kaart;
+//   - het modusscherm: de vaardigheden gs01 tot en met gs08; het laadt de gegevens van Geschiedenis en geen kaart;
 //   - per vaardigheid (390 x 844): 12 vragen, elk goed beantwoord ("Goed zo"), alleen vragen met de status akkoord, keuzes in beeld;
 //   - een fout antwoord: "Antwoord: <het goede antwoord>" in tekst, de uitleg met "Bron: Canon van Nederland", het goede antwoord
 //     groen en "Volgende vraag" in beeld;
@@ -17,7 +17,7 @@ var path = require("path");
 var URL = process.argv[2], MAP = process.argv[3];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
-var LIJST = [["De tien tijdvakken", "gs01"], ["Tijd van televisie en computer", "gs02"], ["Tijd van wereldoorlogen", "gs03"], ["Pruiken en revoluties, burgers en stoommachines", "gs04"], ["Tijd van ontdekkers en hervormers", "gs05"], ["Tijd van regenten en vorsten", "gs06"], ["Van jagers en boeren tot steden en staten", "gs07"]];
+var LIJST = [["De tien tijdvakken", "gs01"], ["Tijd van televisie en computer", "gs02"], ["Tijd van wereldoorlogen", "gs03"], ["Pruiken en revoluties, burgers en stoommachines", "gs04"], ["Tijd van ontdekkers en hervormers", "gs05"], ["Tijd van regenten en vorsten", "gs06"], ["Van jagers en boeren tot steden en staten", "gs07"], ["Wat was eerder?", "gs08"]];
 var VAARDIGHEDEN = LIJST.map(function(x) { return x[0]; });
 
 (async function() {
@@ -80,7 +80,7 @@ var VAARDIGHEDEN = LIJST.map(function(x) { return x[0]; });
   var m = await nieuw(390, 844);
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
-  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de zeven vaardigheden");
+  eis(VAARDIGHEDEN.every(function(v) { return tekst.indexOf(v) >= 0; }), "modusscherm: de acht vaardigheden");
   eis(m.stukken.indexOf("geschiedenis-nl") >= 0 && m.stukken.every(function(k) { return k === "geschiedenis-nl" || k === "motor"; }), "modusscherm: de gegevens van Geschiedenis geladen, geen kaart (" + m.stukken.join(", ") + ")");
   if (MAP) await m.screenshot({ path: MAP + "/gs-modus.png" });
   await m.close();

@@ -27,7 +27,10 @@ export function maakFixture(echt) {
       vraag("t-concept", "concept", "gs01"),
       vraag("t-zelf", "zelf gecontroleerd", "gs01"),
       vraag("t-afgekeurd", "afgekeurd", "gs01"),
-      vraag("t-eerder", "akkoord", "gs02", { soort: "eerder", afleiders: [{ tekst: "B t-eerder", reden: "test" }] }),
+      vraag("t-jaar-1", "akkoord", "gs03", { soort: "jaartal", antwoord: "1900", afleiders: [{ tekst: "1901", reden: "test" }, { tekst: "1902", reden: "test" }, { tekst: "1903", reden: "test" }], datering: { soort: "exact", bron: "https://example.org/test" }, controle: { eigenAntwoord: "1900", eigenBronnen: ["https://example.org/test"], redenering: "test", beoordeling: "test", uitkomst: "gelijk", afhandeling: "" } }),
+      vraag("t-jaar-2", "akkoord", "gs03", { soort: "jaartal", antwoord: "1910", afleiders: [{ tekst: "1911", reden: "test" }, { tekst: "1912", reden: "test" }, { tekst: "1913", reden: "test" }], datering: { soort: "exact", bron: "https://example.org/test" }, controle: { eigenAntwoord: "1910", eigenBronnen: ["https://example.org/test"], redenering: "test", beoordeling: "test", uitkomst: "gelijk", afhandeling: "" } }),
+      // eerder (G1-3): twee vensters (hier tweemaal hetzelfde) en een paar van goedgekeurde jaartalvragen
+      vraag("t-eerder", "akkoord", "gs02", { soort: "eerder", venster: null, vensters: [canon.nr, canon.nr], paar: ["t-jaar-1", "t-jaar-2"], afleiders: [{ tekst: "B t-eerder", reden: "test" }], uitleg: "Testuitleg 1900 en 1910." }),
     ],
   };
 }

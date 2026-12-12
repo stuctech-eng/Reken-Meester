@@ -72,6 +72,12 @@ mutant("akkoord met een ander eigen antwoord en geen afhandeling", function(m) {
 mutant("verkeerd tijdvak bij een tijdvakvraag", function(m) { var v = m.vragen[0]; v.soort = "tijdvak"; v.antwoord = "Tijd van wereldoorlogen"; v.controle.eigenAntwoord = v.antwoord; });
 mutant("tijdvakafleider die overlapt met de looptijd van het venster", function(m) { var v = m.vragen[0]; v.venster = 24; v.bronnen[0].url = m.vensters[23].canonUrl; v.soort = "tijdvak"; v.antwoord = "Tijd van pruiken en revoluties"; v.controle.eigenAntwoord = v.antwoord; v.afleiders = [{ tekst: "Tijd van burgers en stoommachines", reden: "x" }, { tekst: "Tijd van regenten en vorsten", reden: "x" }, { tekst: "Tijd van wereldoorlogen", reden: "x" }]; });
 mutant("tijdvakafleider die geen tijdvak is", function(m) { var v = m.vragen[0]; v.venster = 24; v.bronnen[0].url = m.vensters[23].canonUrl; v.soort = "tijdvak"; v.antwoord = "Tijd van pruiken en revoluties"; v.controle.eigenAntwoord = v.antwoord; v.afleiders = [{ tekst: "De Gouden Eeuw", reden: "x" }, { tekst: "Tijd van regenten en vorsten", reden: "x" }, { tekst: "Tijd van wereldoorlogen", reden: "x" }]; });
+function eerderMutant(m) { return m.vragen.find(function(x) { return x.id === "t-eerder"; }); }
+(function() { var m = kopie(F); eerderMutant(m); var f = controleer(m, ORDER); eis(f.length === 0, "fixture met een eerder-vraag is schoon: " + f.join(" / ")); })();
+mutant("eerder: het paar in de verkeerde volgorde", function(m) { var v = eerderMutant(m); v.paar = [v.paar[1], v.paar[0]]; v.vensters = [v.vensters[1], v.vensters[0]]; });
+mutant("eerder: een paar met een niet goedgekeurde jaartalvraag", function(m) { var v = eerderMutant(m); m.vragen.find(function(x) { return x.id === v.paar[0]; }).status = "zelf gecontroleerd"; });
+mutant("eerder: een venster in plaats van twee", function(m) { var v = eerderMutant(m); v.venster = v.vensters[0]; });
+mutant("eerder: de canonUrl van een venster ontbreekt", function(m) { var v = eerderMutant(m); var u = m.vensters[v.vensters[1] - 1].canonUrl; v.bronnen = v.bronnen.filter(function(b) { return b.url !== u; }); });
 mutant("onbekende status", function(m) { m.vragen[0].status = "klaar"; });
 mutant("eerder met drie afleiders", function(m) { var v = m.vragen[6]; v.afleiders = [{ tekst: "x", reden: "x" }, { tekst: "y", reden: "y" }, { tekst: "z", reden: "z" }]; });
 mutant("tijdvakken niet oplopend", function(m) { m.vensters[0].tijdvak = "televisie-computer"; });

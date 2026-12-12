@@ -1,10 +1,10 @@
-// De vaardigheden van de modus Nederlandse geschiedenis (gs_nederland): gs01 en gs02 (G1-1), gs03 tot en met gs07 (G1-2), plan G1 par. 4.
+// De vaardigheden van de modus Nederlandse geschiedenis (gs_nederland): gs01 en gs02 (G1-1), gs03 tot en met gs07 (G1-2), gs08 (G1-3, Gevorderd), plan G1 par. 4.
 // Alleen de beschrijving staat in de standaardbundel; de vragen maakt de motor (motor.js) uit de gegevens (geschiedenis-nl.js); beide
 // laden pas bij het openen van de modus (laden.js).
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
 // Zelfde haken als de modus Vlaggen: beheersing per kennisitem (opAntwoord, kennisSleutels, itemVoorwaarde, extraVoorwaarde) en de
-// uitleg bij een fout antwoord (uitlegBijFout: de uitleg van de vraag met de bron). Beide vaardigheden zijn Basis (B).
+// uitleg bij een fout antwoord (uitlegBijFout: de uitleg van de vraag met de bron). gs01 tot en met gs07 zijn Basis (B), gs08 is Gevorderd (G).
 
 import { createSkills } from "../skills/flow.js";
 import { kennis, maakLader } from "./laden.js";
@@ -22,6 +22,7 @@ var DEFS = [
   { id: "gs05", label: "Tijd van ontdekkers en hervormers", desc: "De drie vensters van 1500 tot 1600", minCorrect: 6, onderdelen: VRAGEN },
   { id: "gs06", label: "Tijd van regenten en vorsten", desc: "De tien vensters van 1600 tot 1700", minCorrect: 15, onderdelen: VRAGEN },
   { id: "gs07", label: "Van jagers en boeren tot steden en staten", desc: "De tien vensters tot 1500", minCorrect: 23, onderdelen: VRAGEN },
+  { id: "gs08", niveau: "G", label: "Wat was eerder?", desc: "Twee gebeurtenissen in de goede volgorde zetten", minCorrect: 17, onderdelen: VRAGEN },
 ];
 
 var HULP = {
@@ -66,6 +67,12 @@ var HULP = {
     tip: "De eerste vier tijdvakken zijn lang: tot 3000 voor Christus, tot 500, tot 1000 en tot 1500. Kijk of een venster over de prehistorie, de Romeinen, de vroege middeleeuwen of de steden gaat.",
     uitleg: "De Canon kiest tien vensters van Trijntje (rond 5500 voor Christus) tot Erasmus (overleden in 1536). Erasmus en Jeroen Bosch leefden ook na 1500, maar staan toch in de tijd van steden en staten.",
     voorbeeld: "Willibrord (658 tot 739) hoort bij de tijd van monniken en ridders.\nDe Hanze (vanaf 1356) hoort bij de tijd van steden en staten.",
+  },
+  gs08: {
+    strategy: "Ankerjaren",
+    tip: "Onthoud een paar vaste ankers, zoals 1602 (de VOC), 1848 (de Grondwet) en 1940 (de Duitse inval). Zet een gebeurtenis eerst voor of na zo'n anker.",
+    uitleg: "Elke vraag vergelijkt twee gebeurtenissen waarvan het jaar zeker is: je hebt ze eerder als jaartalvraag gezien. Soms liggen ze ver uit elkaar, soms maar een paar jaar.",
+    voorbeeld: "De eerste trein reed in 1839, de nieuwe Grondwet kwam in 1848: de trein was eerder.\nDe watersnoodramp (1953) was eerder dan de ontdekking van het gas bij Slochteren (1959).",
   },
 };
 

@@ -81,6 +81,18 @@ export function controleer(bron, vaardigheden) {
       eis(!w || (w.dateringSoort !== "benaderend" && w.dateringSoort !== "vanaf-benaderend") || d.soort === "exact", naam + ": geen jaartal op een benaderende datering");
       eis(/^\d{3,4}$/.test(v.antwoord) && af.every(function(a) { return /^\d{3,4}$/.test(a.tekst); }), naam + ": jaartallen als keuzes");
     }
+    if (v.soort === "eerder") {
+      // G1-3: twee gebeurtenissen met elk een goedgekeurde jaartalvraag (exact, onafhankelijk bevestigd), eerst de vroegste
+      var ws = v.vensters || [], paar = (v.paar || []).map(function(id) { return (bron.vragen || []).find(function(x) { return x.id === id; }); });
+      eis(v.venster === null && ws.length === 2 && ws.every(function(nr) { return !!nrs[nr]; }), naam + ": twee bestaande vensters (venster null)");
+      eis(ws.every(function(nr) { return !nrs[nr] || br.some(function(b) { return b.url === nrs[nr].canonUrl; }); }), naam + ": de canonUrl van beide vensters als bron");
+      eis(paar.length === 2 && paar.every(function(x) { return x && x.soort === "jaartal" && x.status === "akkoord"; }), naam + ": paar van twee goedgekeurde jaartalvragen");
+      if (paar.length === 2 && paar[0] && paar[1]) {
+        eis(Number(paar[0].antwoord) < Number(paar[1].antwoord), naam + ": de eerste van het paar is echt eerder (" + paar[0].antwoord + ", " + paar[1].antwoord + ")");
+        eis(ws[0] === paar[0].venster && ws[1] === paar[1].venster, naam + ": de vensters horen bij het paar");
+        eis(v.uitleg.indexOf(paar[0].antwoord) >= 0 && v.uitleg.indexOf(paar[1].antwoord) >= 0, naam + ": de uitleg noemt beide jaren");
+      }
+    }
     if (v.soort === "tijdvak" && w) {
       eis(v.antwoord === tv[w.tijdvak].naam, naam + ": het tijdvak volgens de Canon");
       var jr = jarenVan(w.looptijd), opNaam = {};

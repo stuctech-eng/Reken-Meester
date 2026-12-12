@@ -39,6 +39,8 @@ export function maakMotor(bron) {
   function bronTekst(v) {
     var w = v.venster ? VENSTER[v.venster] : null;
     var delen = [w ? "Canon van Nederland, venster " + w.naam : "Canon van Nederland"];
+    // "eerder" (G1-3): twee vensters
+    if (!w && v.vensters && v.vensters.length === 2) delen = ["Canon van Nederland, vensters " + VENSTER[v.vensters[0]].naam + " en " + VENSTER[v.vensters[1]].naam];
     (v.bronnen || []).forEach(function(b) { if (b.naam && b.naam.indexOf("Canon van Nederland") !== 0) delen.push(b.naam); });
     return "Bron: " + delen.join("; ") + ".";
   }
