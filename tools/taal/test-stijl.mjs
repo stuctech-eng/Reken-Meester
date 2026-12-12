@@ -169,7 +169,8 @@ WB.woorden.forEach(function(w) {
   eis(["neutraal", "formeel", "informeel", "ouderwets", "vaktaal"].indexOf(w.register) >= 0, w.id + ": register");
   eis(w.kennissoort === "woord" && w.versie >= 1 && STATUS.indexOf(w.status) >= 0, w.id + ": kennissoort, versie en status");
   eis(w.bronnen.length > 0 && w.bronnen.every(function(b) { return b.naam && /^https:\/\//.test(b.url) && b.geraadpleegd && b.passage; }), w.id + ": bron met passage");
-  eis(w.status !== "akkoord", w.id + ": nog niet akkoord (geen controle gedaan)");
+  // de woorden van NT3 worden door geen vraag gebruikt en blijven concept; die van NT4 controleert test-woordenschat.mjs
+  if (["w-pleonasme", "w-tautologie", "w-contaminatie", "w-verhaspeling"].indexOf(w.id) >= 0) eis(w.status === "concept", w.id + ": concept (geen vraag gebruikt het)");
 });
 
 // ---------- mutanten ----------

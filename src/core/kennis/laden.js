@@ -11,6 +11,8 @@ var BRONBESTAND = {
   "geschiedenis-nl": function() { return import("./geschiedenis-nl.js"); },
   // Nederlandse taal, Taalgebruik en stijl (NT3): dezelfde motor, met eigen voorvoegsel en bronregel (bron.voorvoegsel, bron.bronVorm)
   "stijl-nl": function() { return import("../taal/stijl.js"); },
+  // Nederlandse taal, Woordenschat (NT4)
+  "woordenschat-nl": function() { return import("../taal/woordenschat.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};

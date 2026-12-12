@@ -37,6 +37,8 @@ export function maakVraag(v) {
     q.gradingRule = "naam_varianten";
     q.typHint = "Typ het woord";
     q.namen = { juist: v.typen.slice(), anderen: v.afleiders.map(function(a) { return [a.tekst]; }) };
+    // v.alleenTypen (Meesterschap, NT4): altijd typen, los van de schakelaar
+    if (v.alleenTypen) q.alleenTypen = true;
   }
   return q;
 }
