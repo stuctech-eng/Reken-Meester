@@ -79,7 +79,7 @@ var VAARDIGHEDEN = LIJST.map(function(x) { return x[0]; });
   var h = await nieuw(390, 844);
   await h.goto(URL); await h.waitForTimeout(800);
   var home = await h.evaluate(function() { return Array.prototype.slice.call(document.querySelectorAll("[data-vak]")).map(function(x) { return x.getAttribute("data-vak"); }); });
-  eis(home.join() === "rekenen,wiskunde,topografie,kennis", "Home: de vakken rekenen, wiskunde, topografie en kennis (" + home.join() + ")");
+  eis(home.join() === "rekenen,wiskunde,topografie,kennis,taal", "Home: de vakken rekenen, wiskunde, topografie, kennis en taal (" + home.join() + ")");
   await h.close();
   var m = await nieuw(390, 844);
   await modus(m);

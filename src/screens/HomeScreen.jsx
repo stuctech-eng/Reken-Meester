@@ -33,6 +33,7 @@ var BOXES = [
   { id: "wiskunde",  title: "Wiskunde",          auto: false },
   { id: "topografie", title: "Topografie",       auto: false },
   { id: "kennis",    title: "Kennis & Geschiedenis", auto: false },
+  { id: "taal",      title: "Nederlandse taal",  auto: false },
 ];
 var ACC_GROUPS = ["rekenen"];
 

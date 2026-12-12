@@ -6,7 +6,9 @@ import { A, T } from "../../styles/tokens.js";
 // Een naam typen (Topografie, plan T3 par. 3.3): een tekstvak met het toetsenbord van de iPhone, zonder autocorrectie, automatische
 // hoofdletter en spellingcontrole, en de knop Controleer. Kijkt zelf niet na: onSubmit krijgt de ruwe tekst (grading.js,
 // naam_varianten). Enter of Controleer geeft het antwoord; een leeg vak doet niets. Letters minstens 16 px, zodat Safari niet inzoomt.
+// props.hint (optioneel, Nederlandse taal): een andere tekst in het lege vak dan "Typ de naam".
 var NaamAnswer = forwardRef(function NaamAnswer(props, ref) {
+  var hint = props.hint || "Typ de naam";
   var st = useState(""), tekst = st[0], setTekst = st[1];
   var klaar = !!props.feedback || props.disabled;
   function geef() { if (!klaar && tekst.trim() !== "") props.onSubmit(tekst); }
@@ -14,7 +16,7 @@ var NaamAnswer = forwardRef(function NaamAnswer(props, ref) {
     <div ref={ref} style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
       <input
         type="text"
-        aria-label="Typ de naam"
+        aria-label={hint}
         value={tekst}
         disabled={klaar}
         autoComplete="off"
@@ -22,7 +24,7 @@ var NaamAnswer = forwardRef(function NaamAnswer(props, ref) {
         autoCapitalize="none"
         spellCheck={false}
         enterKeyHint="done"
-        placeholder="Typ de naam"
+        placeholder={hint}
         onChange={function(e) { setTekst(e.target.value); }}
         onKeyDown={function(e) { if (e.key === "Enter") { e.preventDefault(); geef(); } }}
         style={{ flex: "1 1 auto", minWidth: 0, minHeight: 52, fontFamily: "inherit", fontSize: 20, fontWeight: 800, color: A.text, background: A.bgCard,

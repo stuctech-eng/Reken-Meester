@@ -55,7 +55,7 @@ var AnswerArea = forwardRef(function AnswerArea(props, ref) {
 function antwoordInvoer(props, ref) {
   if (props.inputType === "naam") {
     // per getoonde vraag nieuw (key), zodat het tekstvak leeg begint
-    return <NaamAnswer key={props.breukKey} ref={ref} feedback={props.feedback} disabled={props.disabled} onSubmit={props.onSubmitBreuk} />;
+    return <NaamAnswer key={props.breukKey} ref={ref} feedback={props.feedback} disabled={props.disabled} onSubmit={props.onSubmitBreuk} hint={props.vraag && props.vraag.typHint} />;
   }
   if (props.inputType === "kaart") {
     // Gaat het laden of tekenen van de kaart mis, dan een zichtbare melding met "Opnieuw laden"; nooit de keuzes, want die

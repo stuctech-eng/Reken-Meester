@@ -23,8 +23,9 @@ import { TOPO_EUROPA_SKILLS, TOPO_EUROPA_ORDER, TOPO_EUROPA_KAARTEN } from "./to
 import { TOPO_VLAGGEN_SKILLS, TOPO_VLAGGEN_ORDER, TOPO_VLAGGEN_KAARTEN } from "./topo/vaardigheden-vlaggen.js";
 import { TOPO_ZICHTBAAR } from "./topo/zichtbaar.js";
 import { GESCH_NL_SKILLS, GESCH_NL_ORDER, LADER_GESCHIEDENIS_NL } from "./kennis/vaardigheden-geschiedenis.js";
+import { SPELLING_SKILLS, SPELLING_ORDER, LADER_SPELLING } from "./taal/vaardigheden-spelling.js";
 
-// group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie" of "kennis"). sub: het tussenkopje binnen Rekenen
+// group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
 export var SUBJECTS = [
   {
@@ -289,6 +290,22 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1): de modus Spelling, met de werkwoordspelling (NT1 en NT2). lader en geenKladblok zoals bij
+// Nederlandse geschiedenis (taal/laden.js).
+SUBJECTS.push({
+  id: "nl_spelling",
+  label: "Spelling",
+  icon: "Aa",
+  color: "#1e3a8a",
+  lightColor: "#eff6ff",
+  description: "Werkwoorden: d, t of dt, verleden tijd en voltooid deelwoord",
+  available: true,
+  levels: 3,
+  group: "taal",
+  lader: LADER_SPELLING,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -324,6 +341,7 @@ if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_nlbe = { skills: TOPO_NLBE_SKILLS, order
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_europa = { skills: TOPO_EUROPA_SKILLS, order: TOPO_EUROPA_ORDER };
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_vlaggen = { skills: TOPO_VLAGGEN_SKILLS, order: TOPO_VLAGGEN_ORDER };
 SUBJECT_SKILLS.gs_nederland = { skills: GESCH_NL_SKILLS, order: GESCH_NL_ORDER };
+SUBJECT_SKILLS.nl_spelling = { skills: SPELLING_SKILLS, order: SPELLING_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

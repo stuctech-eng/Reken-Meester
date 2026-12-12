@@ -26,6 +26,8 @@ import { build } from "vite";
 var HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, "..", "..");
 // Kennis & Geschiedenis (plan G1): uit src/core/kennis/ alleen de lader en de beschrijving van de vaardigheden in de standaardbundel
 var KENNIS_TOEGESTAAN = ["src/core/kennis/laden.js", "src/core/kennis/vaardigheden-geschiedenis.js"];
+// Nederlandse taal (plan NT1 par. 11): alleen de lader en de vaardigheden in de standaardbundel; motor, regels en werkwoorden laden later
+var TAAL_TOEGESTAAN = ["src/core/taal/laden.js", "src/core/taal/vaardigheden-spelling.js"];
 var TOEGESTAAN = ["src/core/topo/beheersing.js", "src/core/topo/kaartdelen.js", "src/core/topo/laden.js", "src/core/topo/vaardigheden-nlbe.js", "src/core/topo/vaardigheden-europa.js", "src/core/topo/vaardigheden-vlaggen.js", "src/core/topo/zichtbaar.js"];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
@@ -65,7 +67,7 @@ function standaard(chunks) {
 function controleer(naam, chunks) {
   var std = standaard(chunks), mods = [];
   std.forEach(function(c) { Object.keys(c.modules).forEach(function(m) { mods.push(rel(m)); }); });
-  var verboden = mods.filter(function(m) { return (m.indexOf("src/core/topo/") === 0 && TOEGESTAAN.indexOf(m) < 0) || (m.indexOf("src/core/kennis/") === 0 && KENNIS_TOEGESTAAN.indexOf(m) < 0) || /KaartAntwoord\.jsx$/.test(m); });
+  var verboden = mods.filter(function(m) { return (m.indexOf("src/core/topo/") === 0 && TOEGESTAAN.indexOf(m) < 0) || (m.indexOf("src/core/kennis/") === 0 && KENNIS_TOEGESTAAN.indexOf(m) < 0) || (m.indexOf("src/core/taal/") === 0 && TAAL_TOEGESTAAN.indexOf(m) < 0) || /KaartAntwoord\.jsx$/.test(m); });
   return { std: std, mods: mods, verboden: verboden };
 }
 
