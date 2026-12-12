@@ -9,6 +9,8 @@
 
 var BRONBESTAND = {
   "geschiedenis-nl": function() { return import("./geschiedenis-nl.js"); },
+  // Nederlandse taal, Taalgebruik en stijl (NT3): dezelfde motor, met eigen voorvoegsel en bronregel (bron.voorvoegsel, bron.bronVorm)
+  "stijl-nl": function() { return import("../taal/stijl.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};
@@ -27,7 +29,7 @@ export function laadKennis(bronId) {
 }
 
 export function kennis(bronId) {
-  if (!MOTOR[bronId]) throw new Error("Kennis & Geschiedenis is nog niet geladen");
+  if (!MOTOR[bronId]) throw new Error("kennisbron " + bronId + " is nog niet geladen");
   return MOTOR[bronId];
 }
 

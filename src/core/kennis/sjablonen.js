@@ -9,9 +9,9 @@
 import { shuffle } from "../skills/helpers.js";
 
 // Het aantal afleiders per soort, en de letter van het kennisitem (plan G1 par. 6)
-// zin (Nederlandse taal, NT3): twee zinnen, de goede en de foute (1 afleider)
-export var AFLEIDERS = { jaartal: 3, feit: 3, tijdvak: 3, eerder: 1, zin: 1 };
-export var LETTER = { jaartal: "j", feit: "f", tijdvak: "t", eerder: "e", zin: "z" };
+// twee (Nederlandse taal, NT3): twee keuzes, zoals de goede en de foute zin (1 afleider)
+export var AFLEIDERS = { jaartal: 3, feit: 3, tijdvak: 3, eerder: 1, twee: 1 };
+export var LETTER = { jaartal: "j", feit: "f", tijdvak: "t", eerder: "e", twee: "k" };
 
 // Een keuze die langer is dan dit: de kleinere letter op de knoppen (vraag.smallChoices, ChoiceGrid)
 var LANG = 12;
@@ -21,7 +21,7 @@ export function maakVraag(v) {
   if (nodig === undefined) throw new Error("onbekende soort vraag: " + v.soort + " (" + v.id + ")");
   if (!v.afleiders || v.afleiders.length !== nodig) throw new Error("vraag " + v.id + ": " + nodig + " afleiders nodig");
   var keuzes = [v.antwoord].concat(v.afleiders.map(function(a) { return a.tekst; }));
-  return {
+  var q = {
     question: v.vraag,
     answer: v.antwoord,
     choices: shuffle(keuzes),
@@ -30,4 +30,13 @@ export function maakVraag(v) {
     tekstVraag: true,
     smallChoices: keuzes.some(function(k) { return String(k).length > LANG; }),
   };
+  // v.typen (Nederlandse taal, NT3): de vraag mag ook getypt worden (schakelaar Kiezen | Typen van de modus); v.typen zijn de goede
+  // antwoorden, de afleiders zijn fout zonder de melding "bijna goed" (naam_varianten). Bij Kiezen blijven het de keuzes.
+  if (v.typen) {
+    q.inputType = "naam";
+    q.gradingRule = "naam_varianten";
+    q.typHint = "Typ het woord";
+    q.namen = { juist: v.typen.slice(), anderen: v.afleiders.map(function(a) { return [a.tekst]; }) };
+  }
+  return q;
 }

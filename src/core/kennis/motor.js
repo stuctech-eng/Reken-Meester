@@ -69,6 +69,8 @@ export function maakMotor(bron) {
       var v = VRAAG[k.id];
       var q = maakVraag(v);
       q.kennis = { sleutel: sleutelVan(v.id), defId: k.def.id, o: 0, id: v.id };
+      // getypt (v.typen, schakelaar op Typen): een eigen item "|s", en ook het keuze-item (topo/sessie.js, kennis.typ)
+      if (v.typen) q.kennis.typ = PREFIX + v.id + "|s";
       q.kennisUitleg = v.uitleg + " " + bronTekst(v);
       if (k.def !== def) q.vanSkillId = k.def.id;
       SESSIE.gevraagd(q);

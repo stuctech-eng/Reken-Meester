@@ -24,6 +24,7 @@ import { TOPO_VLAGGEN_SKILLS, TOPO_VLAGGEN_ORDER, TOPO_VLAGGEN_KAARTEN } from ".
 import { TOPO_ZICHTBAAR } from "./topo/zichtbaar.js";
 import { GESCH_NL_SKILLS, GESCH_NL_ORDER, LADER_GESCHIEDENIS_NL } from "./kennis/vaardigheden-geschiedenis.js";
 import { SPELLING_SKILLS, SPELLING_ORDER, LADER_SPELLING } from "./taal/vaardigheden-spelling.js";
+import { STIJL_SKILLS, STIJL_ORDER, LADER_STIJL } from "./taal/vaardigheden-stijl.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -306,6 +307,21 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT3): de modus Taalgebruik en stijl, op de kennis-motor (kennis/laden.js, bron "stijl-nl")
+SUBJECTS.push({
+  id: "nl_stijl",
+  label: "Taalgebruik en stijl",
+  icon: "¶",
+  color: "#0f766e",
+  lightColor: "#f0fdfa",
+  description: "Dubbelop, verhaspelingen, tautologie en pleonasme",
+  available: true,
+  levels: 2,
+  group: "taal",
+  lader: LADER_STIJL,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -342,6 +358,7 @@ if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_europa = { skills: TOPO_EUROPA_SKILLS, o
 if (TOPO_ZICHTBAAR) SUBJECT_SKILLS.topo_vlaggen = { skills: TOPO_VLAGGEN_SKILLS, order: TOPO_VLAGGEN_ORDER };
 SUBJECT_SKILLS.gs_nederland = { skills: GESCH_NL_SKILLS, order: GESCH_NL_ORDER };
 SUBJECT_SKILLS.nl_spelling = { skills: SPELLING_SKILLS, order: SPELLING_ORDER };
+SUBJECT_SKILLS.nl_stijl = { skills: STIJL_SKILLS, order: STIJL_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {
