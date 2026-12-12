@@ -11,7 +11,7 @@
 // Sterke werkwoorden doen alleen mee in de tegenwoordige tijd (NT1); hun verleden tijd en deelwoord staan erbij voor later.
 
 export var BRON = {
-  naam: "Woordenlijst Nederlandse Taal (Leidraad); Team Taaladvies, Werkwoorden vervoegen",
+  naam: "Woordenlijst Nederlandse Taal (Leidraad); Team Taaladvies (vlaanderen.be/team-taaladvies), Werkwoorden vervoegen",
   geraadpleegd: "2026-12-12",
 };
 

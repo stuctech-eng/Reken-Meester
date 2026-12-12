@@ -51,7 +51,7 @@ export function werkwoord(rij, index) {
 // De uitleg van de verleden tijd (en daarmee van de -t of -d van het voltooid deelwoord)
 function uitlegKofschip(ww) {
   var r = ruweStam(ww.inf), laatste = r.slice(-1);
-  if (ww.klank === "sj") return "In " + ww.inf + " hoor je aan het eind van de stam de sj-klank; die hoort bij 't kofschip, dus -te.";
+  if (ww.klank === "sj") return "In " + ww.inf + " eindigt de stam op ch, uitgesproken als sj; ook die klank hoort bij de -te-groep van 't kofschip, dus -te.";
   if ((laatste === "v" || laatste === "z") && ww.stam.slice(-1) !== laatste) {
     return "De stam " + ww.stam + " schrijf je met een " + ww.stam.slice(-1) + ", maar in " + ww.inf + " hoor je een " + laatste + ". Die staat niet in 't kofschip, dus -de.";
   }
@@ -74,7 +74,7 @@ export function vraag(ww, c) {
     keuzes = uniek([s, s + "t"]);
     if (persoon === "ik") { regel = "stam-ik"; uitleg = "Bij ik schrijf je alleen de stam: " + s + "."; }
     else if (persoon === "jij" && inv) { regel = "stam-inversie-jij"; uitleg = "Staat jij of je achter de persoonsvorm, dan schrijf je alleen de stam: " + s + " jij."; }
-    else if (persoon === "u") { regel = "stam-t-u"; uitleg = "Bij u schrijf je de stam + t, ook als u achter de persoonsvorm staat: " + (inv ? antwoord + " u." : "u " + antwoord + "."); }
+    else if (persoon === "u") { regel = "stam-t-u"; uitleg = "Bij u schrijf je de stam + t: u " + antwoord + ". Ook als u achter de persoonsvorm staat: " + antwoord + " u."; }
     else { regel = "stam-t"; uitleg = "Bij " + (persoon === "jij" ? "jij (voor de persoonsvorm)" : "hij, zij, het of een naam") + " schrijf je de stam + t: " + antwoord + "."; }
     if (antwoord !== s && s.slice(-1) === "d") uitleg += " De stam " + s + " eindigt op een d; de t komt er gewoon achter.";
     if (s.slice(-1) === "t" && persoon !== "ik" && !(persoon === "jij" && inv)) uitleg += " De stam " + s + " eindigt al op een t; er komt geen tweede t bij.";
@@ -100,7 +100,7 @@ export function vraag(ww, c) {
     keuzes = uniek(keuzes);
     regel = c === "pvvd-vd" ? "voltooid-deelwoord-bij-hulpwerkwoord" : "voltooid-deelwoord";
     uitleg = (c === "pvvd-vd" ? "Bij " + (ww.hulp === "z" ? "is" : "heeft") + " hoort hier een voltooid deelwoord, geen persoonsvorm. " : "") +
-      "Het voltooid deelwoord: " + (geen ? "geen ge- (" + ww.inf + " begint al met " + voorvoegselVan(ww.inf) + ")" : "ge-") + " + stam + t of d. Kijk naar de verleden tijd: " +
+      (geen ? "Het voltooid deelwoord is hier stam + t of d, zonder ge-: " + ww.inf + " begint met het vaste voorvoegsel " + voorvoegselVan(ww.inf) + (voorvoegselVan(ww.inf) === "over-" ? " (onscheidbaar: de klemtoon ligt op leg; vergelijk overstappen: overgestapt)" : "") + ". Bij be-, ge-, her-, ont- en ver- komt er geen extra ge- voor." : "Het voltooid deelwoord is ge- + stam + t of d.") + " Kijk naar de verleden tijd: " +
       ww.vt + " eindigt op " + (/te$/.test(ww.vt) ? "-te, dus -t" : "-de, dus -d") + ": " + ww.vd + ".";
     if (/[td]$/.test(s)) uitleg += " De stam " + s + " eindigt al op een " + s.slice(-1) + "; er komt geen tweede letter bij.";
   } else if (c === "pvvd-pv") {
@@ -108,7 +108,7 @@ export function vraag(ww, c) {
     antwoord = stamT(s);
     keuzes = uniek([stamT(s), ww.vd]);
     regel = "persoonsvorm-of-deelwoord";
-    uitleg = "Hier is " + antwoord + " de persoonsvorm in de tegenwoordige tijd (" + (eigen ? "dat" : "hij of een naam") + " + stam + t). Het voltooid deelwoord " + ww.vd + " hoort bij heeft of is.";
+    uitleg = "Hier is " + antwoord + " de persoonsvorm in de tegenwoordige tijd (" + (eigen ? "dat" : "hij of een naam") + " + stam + t). Het voltooid deelwoord " + ww.vd + " hoort bij " + (ww.hulp === "z" ? "is" : "heeft") + ".";
   } else throw new Error("onbekende constructie: " + c);
   return { zin: zin, antwoord: antwoord, keuzes: keuzes, regel: regel, uitleg: uitleg };
 }

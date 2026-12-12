@@ -138,7 +138,7 @@ DEFS.forEach(function(d) {
       if (/d$/.test(w.stam) && q.answer !== w.stam) eis(q.taalUitleg.indexOf("eindigt op een d") >= 0, naam + ": uitleg noemt de stam op d");
     }
     if (/^vt-/.test(c2)) eis(q.taalUitleg.indexOf(tweedeStemloos(w.inf) ? "dus -te" : "dus -de") >= 0, naam + ": uitleg kiest -te of -de zoals de tweede uitwerking");
-    if (c2 === "vd" || c2 === "pvvd-vd") eis((q.taalUitleg.indexOf("geen ge-") >= 0) === (ZONDER_GE.indexOf(w.inf) >= 0), naam + ": uitleg over ge- klopt");
+    if (c2 === "vd" || c2 === "pvvd-vd") eis((q.taalUitleg.indexOf("zonder ge-") >= 0) === (ZONDER_GE.indexOf(w.inf) >= 0), naam + ": uitleg over ge- klopt");
     if (/^typ:/.test(c[1])) {
       eis(q.inputType === "naam" && q.gradingRule === "naam_varianten" && q.alleenTypen === true && q.namen.juist[0] === q.answer, naam + ": typen met het tekstvak");
       eis(q.namen.anderen.length === q.choices.length - 1, naam + ": de foute vormen staan bij anderen (geen melding bijna goed)");
