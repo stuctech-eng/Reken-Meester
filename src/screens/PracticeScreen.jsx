@@ -16,6 +16,8 @@ import { KLADBLOK_LIP_H, veiligeZoneOnder, kladblokRand } from "../components/kl
 
 // Het kladblok (plan K1): pas geladen als de leerling het voor het eerst opent
 var Kladblok = lazy(function() { return import("../components/Kladblok.jsx"); });
+// Het schrijfblok (Nederlandse taal, fase NT6): in een modus met subject.schrijfblok in plaats van het kladblok; zelfde lip
+var Schrijfblok = lazy(function() { return import("../components/Schrijfblok.jsx"); });
 
 // NO BACKTICKS / TEMPLATE LITERALS anywhere. String concatenation only.
 
@@ -660,7 +662,10 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
     var t = setTimeout(function() { var h = document.scrollingElement ? document.scrollingElement.scrollHeight : document.body.scrollHeight; window.scrollTo({ top: h, behavior: "smooth" }); }, 250);
     return function() { clearTimeout(t); };
   }, [feedback, topoModus]);
-  var metKladblok = !!kladblok && !topoModus && invoerSoort !== "kaart";
+  // Schrijfblok (NT6): een modus met subject.schrijfblok krijgt de lip met het schrijfblok, ook al heeft hij geen kladblok;
+  // dezelfde instelling (Kladblok tonen) zet beide aan of uit
+  var schrijfModus = !!(getSubject(subjectId) && getSubject(subjectId).schrijfblok);
+  var metKladblok = !!kladblok && (!topoModus || schrijfModus) && invoerSoort !== "kaart";
   var lipH = metKladblok ? KLADBLOK_LIP_H : 0;
   var kpBase      = KEYPAD_SIZES[tiny ? "tiny" : compact ? "compact" : "normal"];
   var kpSize      = (typeFit && typeFit !== "kiezen") ? typeFit : kpBase;
@@ -1458,8 +1463,8 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
       )}
       {metKladblok && (
         <BottomSheet
-          tipText={"Kladblok"}
-          icoon={"✏️"}
+          tipText={schrijfModus ? "Schrijfblok" : "Kladblok"}
+          icoon={schrijfModus ? "✍️" : "✏️"}
           tipKleur={A.primary}
           peekH={KLADBLOK_LIP_H}
           fullH={klHoogte + "px"}
@@ -1468,11 +1473,12 @@ export default function PracticeScreen({ subjectId, level, skillStats, onBack, o
           sleepAlleenBalk={true}
           open={klOpen}
           onOpenChange={zetKladblok}
-          ariaLabel={"Kladblok"}
+          ariaLabel={schrijfModus ? "Schrijfblok" : "Kladblok"}
         >
           {klOoit && (
-            <Suspense fallback={<div role="status" style={{ padding: 16, textAlign: "center", fontWeight: 800 }}>{"Kladblok laden…"}</div>}>
-              <Kladblok key={"kladblok-" + vraagNr} vraag={currentQuestion.question} hoogte={klHoogte} onKlaar={function() { setKlOpen(false); }} />
+            <Suspense fallback={<div role="status" style={{ padding: 16, textAlign: "center", fontWeight: 800 }}>{schrijfModus ? "Schrijfblok laden…" : "Kladblok laden…"}</div>}>
+              {schrijfModus ? <Schrijfblok key={"schrijfblok-" + vraagNr} hoogte={klHoogte} onKlaar={function() { setKlOpen(false); }} /> :
+                <Kladblok key={"kladblok-" + vraagNr} vraag={currentQuestion.question} hoogte={klHoogte} onKlaar={function() { setKlOpen(false); }} />}
             </Suspense>
           )}
         </BottomSheet>

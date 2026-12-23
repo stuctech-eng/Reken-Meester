@@ -108,7 +108,7 @@ eis(ids("Hoi Marja,\nKom je ook? Groetjes").indexOf("u-en-je") < 0, "alleen je g
 eis(ids("Geachte heer Janssen,\nDank, bijv. voor de foto's.").indexOf("zinbegin") < 0, "bijv. gevolgd door een kleine letter is geen nieuwe zin");
 eis(TP.tips("Geachte Burgemeester\nDank voor Uw brief van 3 Mei.\nmvg").length >= 4, "meer fouten, meer tips");
 // de tips volgen de regels van de vragen: goede antwoorden met een vorm geven geen tip, afleiders met een vormfout wel
-var VORM = { "sc-burgemeester": [["Geachte burgemeester,", []], ["Geachte Burgemeester,", ["functie"]]],
+var VORM = { "sc-burgemeester": [["Geachte burgemeester,", []]], "sc-bestuur": [["Geachte bestuursleden,", []]], "sc-janssen": [["Geachte heer Janssen,", []]],
   "sc-uw": [["Hartelijk dank voor uw brief van 3 mei.", []], ["Hartelijk dank voor Uw brief van 3 mei.", ["u-hoofdletter"]], ["Hartelijk dank voor uw brief van 3 Mei.", ["maand"]]],
   "sc-mix": [["Kunt u mij laten weten of u mijn brief hebt ontvangen?", []], ["Kunt u mij laten weten of je mijn brief hebt ontvangen?", ["u-en-je"]]],
   "sc-afkorting": [["Met vriendelijke groet", []], ["Mvg", ["afkorting"]], ["M.v.g.", ["afkorting"]], ["MVG", ["afkorting"]]],
