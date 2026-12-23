@@ -1,10 +1,10 @@
 // De vaardigheden van de modus Grammatica (nl_grammatica), groep Nederlandse taal (plan NT1 par. 2 en 12, fase NT7): persoonsvorm,
-// onderwerp, die/dat/wat, en hun/hen met dan/als, als keuzevragen.
+// onderwerp, die/dat/wat, en hun/hen met dan/als, als keuzevragen; in fase NT10 het lijdend en het meewerkend voorwerp.
 // Alleen de beschrijving staat in de standaardbundel; de vragen maakt de kennis-motor (kennis/motor.js) uit de gegevens
 // (grammatica.js); beide laden pas bij het openen van de modus (kennis/laden.js, bron "grammatica-nl").
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
-// Niveaus: gr01 en gr02 Basis, gr03 en gr04 Gevorderd. Alles kiezen; geen schakelaar Kiezen | Typen.
+// Niveaus: gr01 en gr02 Basis, gr03 tot en met gr06 Gevorderd. Alles kiezen; geen schakelaar Kiezen | Typen.
 
 import { createSkills } from "../skills/flow.js";
 import { kennis, maakLader } from "../kennis/laden.js";
@@ -18,6 +18,8 @@ var DEFS = [
   { id: "gr02", label: "Onderwerp", desc: "Wie of wat doet het?", minCorrect: 8, onderdelen: VRAGEN },
   { id: "gr03", niveau: "G", label: "Die, dat of wat", desc: "Het juiste verwijswoord", minCorrect: 8, onderdelen: VRAGEN },
   { id: "gr04", niveau: "G", label: "Hun, hen, dan of als", desc: "Lastige woordjes die vaak fout gaan", minCorrect: 8, onderdelen: VRAGEN },
+  { id: "gr05", niveau: "G", label: "Lijdend voorwerp", desc: "Wie of wat ondergaat de handeling?", minCorrect: 8, onderdelen: VRAGEN },
+  { id: "gr06", niveau: "G", label: "Meewerkend voorwerp", desc: "Aan wie of voor wie?", minCorrect: 8, onderdelen: VRAGEN },
 ];
 
 var HULP = {
@@ -44,6 +46,18 @@ var HULP = {
     tip: "Onderwerp: zij. Na een voorzetsel of als lijdend voorwerp: hen. Krijgt iemand iets (zonder voorzetsel): hun. Bij ongelijkheid (ouder, beter): dan; bij gelijkheid (even, zo, hetzelfde): als.",
     uitleg: "Hun is nooit onderwerp: niet hun hebben, maar zij hebben. In spreektaal hoor je vaak ze; dat mag ook, maar is informeler. Groter als hoor je vaak, maar in verzorgde taal is het groter dan.",
     voorbeeld: "Ik heb hun een kaart gestuurd. Ik ga met hen mee.\nHij is ouder dan ik, maar even groot als ik.",
+  },
+  gr05: {
+    strategy: "Wie of wat + gezegde + onderwerp?",
+    tip: "Zoek eerst de persoonsvorm en het onderwerp. Vraag dan: wie of wat + gezegde + onderwerp? Het antwoord is het lijdend voorwerp.",
+    uitleg: "Het lijdend voorwerp is wie of wat de handeling ondergaat. Het begint nooit met een voorzetsel (in, op, naar, aan). Het kan ook vooraan in de zin staan.",
+    voorbeeld: "Mijn moeder bakt een taart: wat bakt mijn moeder? Een taart.",
+  },
+  gr06: {
+    strategy: "Aan wie of voor wie?",
+    tip: "Zoek eerst het lijdend voorwerp. Vraag dan: aan wie (of voor wie) + gezegde + onderwerp + lijdend voorwerp? Het antwoord is het meewerkend voorwerp.",
+    uitleg: "Het meewerkend voorwerp is meestal een persoon die iets krijgt of hoort. Vaak staat er geen aan, maar je kunt het erbij denken: Ik geef (aan) mijn zus een boek.",
+    voorbeeld: "Ik geef mijn kleindochter een fiets: aan wie geef ik een fiets? Aan mijn kleindochter.",
   },
 };
 

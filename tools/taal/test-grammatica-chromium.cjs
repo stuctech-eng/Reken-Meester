@@ -4,7 +4,7 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/taal/test-grammatica-chromium.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - Home, groep Nederlandse taal: de zes modi, met Grammatica;
-//   - het modusscherm: de vier vaardigheden, de kopjes Basis en Gevorderd, geen schakelaar Kiezen | Typen; het laadt alleen de
+//   - het modusscherm: de zes vaardigheden, de kopjes Basis en Gevorderd, geen schakelaar Kiezen | Typen; het laadt alleen de
 //     gegevens van grammatica (en de kennis-motor); geen kladblok en geen schrijfblok;
 //   - per vaardigheid (390 x 844, Kiezen): alle vragen goed ("Goed zo"), keuzes in beeld; een fout antwoord: "Antwoord: ..." in tekst,
 //     de uitleg met "Bron:" en zonder Canon, "Volgende vraag" in beeld;
@@ -15,7 +15,7 @@ var path = require("path");
 var URL = process.argv[2], MAP = process.argv[3];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
-var LIJST = [["Persoonsvorm", "gr01"], ["Onderwerp", "gr02"], ["Die, dat of wat", "gr03"], ["Hun, hen, dan of als", "gr04"]];
+var LIJST = [["Persoonsvorm", "gr01"], ["Onderwerp", "gr02"], ["Die, dat of wat", "gr03"], ["Hun, hen, dan of als", "gr04"], ["Lijdend voorwerp", "gr05"], ["Meewerkend voorwerp", "gr06"]];
 
 (async function() {
   var root = path.resolve(__dirname, "..", "..");
@@ -84,7 +84,7 @@ var LIJST = [["Persoonsvorm", "gr01"], ["Onderwerp", "gr02"], ["Die, dat of wat"
   var m = await nieuw(390, 844);
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
-  eis(LIJST.every(function(v) { return tekst.indexOf(v[0]) >= 0; }), "modusscherm: de vier vaardigheden");
+  eis(LIJST.every(function(v) { return tekst.indexOf(v[0]) >= 0; }), "modusscherm: de zes vaardigheden");
   eis(/Basis/i.test(tekst) && /Gevorderd/i.test(tekst) && !/Meesterschap/i.test(tekst), "modusscherm: de kopjes Basis en Gevorderd");
   eis((await m.locator("[role=radiogroup][aria-label='Antwoord geven'] [role=radio]").count()) === 0, "modusscherm: geen schakelaar Kiezen | Typen");
   eis(m.stukken.indexOf("grammatica") >= 0 && m.stukken.every(function(k) { return k === "grammatica" || k === "motor"; }), "modusscherm: alleen de gegevens van grammatica geladen (" + m.stukken.join(", ") + ")");
@@ -92,7 +92,7 @@ var LIJST = [["Persoonsvorm", "gr01"], ["Onderwerp", "gr02"], ["Die, dat of wat"
   await m.close();
 
   // 2 per vaardigheid, op Kiezen
-  for (var vi = 0; vi < 4; vi++) {
+  for (var vi = 0; vi < LIJST.length; vi++) {
     var naamV = LIJST[vi][0], p = await nieuw(390, 844), aantal = AANTAL[LIJST[vi][1]];
     await modus(p);
     await p.getByText(naamV, { exact: true }).last().click(); await p.waitForTimeout(1500);

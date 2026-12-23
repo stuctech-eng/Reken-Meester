@@ -6,7 +6,7 @@
 //   - de gegevens (grammatica.js): vaste ids, item, 3 afleiders met reden, uitleg, bronnen (naam, url, datum, passage), vraagteksten
 //     en keuzes uniek, alleen akkoord doet mee; de motor met alles op akkoord (sleutels nl:sc-, bronregel, kiezen);
 //   - de modus in subjects.js: groep taal, geen kladblok, geen schakelaar Kiezen | Typen;
-//   - persoonsvorm en onderwerp: alle keuzes staan letterlijk in de zin; die/dat/wat en hun/hen/zij met drie keuzes en een gat;
+//   - persoonsvorm, onderwerp, lijdend en meewerkend voorwerp: alle keuzes staan letterlijk in de zin; het lijdend voorwerp begint niet met een voorzetsel; die/dat/wat en hun/hen/zij met drie keuzes en een gat;
 //     dan/als met twee; ze (ook correct) staat nooit als afleider;
 //   - mutanten.
 
@@ -75,15 +75,17 @@ DEFS.forEach(function(d) {
 eis(Object.keys(gezien).length === F.vragen.length, "elke vraag komt voor");
 var sub = SUB.getSubject("nl_grammatica");
 eis(sub.group === "taal" && sub.geenKladblok === true && !sub.schrijfblok && sub.lader === VS.LADER_GRAMMATICA && sub.levels === 2, "subjects.js: modus in de groep taal");
-eis(SUB.getSkillList("nl_grammatica").map(function(s) { return s.niveau; }).join() === "B,B,G,G", "niveaus B, B, G, G");
+eis(SUB.getSkillList("nl_grammatica").map(function(s) { return s.niveau; }).join() === "B,B,G,G,G,G", "niveaus B, B, G, G, G, G");
 eis(IR.typingAvailableFor("nl_grammatica") === false, "geen schakelaar Kiezen | Typen");
 eis(typeof (await VS.LADER_GRAMMATICA.laad()).maak === "function", "de echte bron laadt");
 
 // ---------- grammatica-eigen controles ----------
 S.vragen.forEach(function(v) {
   var keuzes = [v.antwoord].concat(v.afleiders.map(function(a) { return a.tekst; }));
-  if (v.vaardigheid === "gr01" || v.vaardigheid === "gr02") {
-    var zin = v.vraag.replace(/^Wat is (de persoonsvorm|het onderwerp)\? /, "");
+  if (["gr01", "gr02", "gr05", "gr06"].indexOf(v.vaardigheid) >= 0) {
+    var zin = v.vraag.replace(/^Wat is (de persoonsvorm|het onderwerp|het lijdend voorwerp|het meewerkend voorwerp)\? /, "");
+    eis(zin !== v.vraag, v.id + ": vraagtekst past bij de vaardigheid");
+    if (v.vaardigheid === "gr05") eis(!/^(in|op|naar|aan|voor|met|bij|van|uit|over|onder) /i.test(v.antwoord), v.id + ": een lijdend voorwerp begint nooit met een voorzetsel");
     eis(keuzes.every(function(k) { return zin.indexOf(k) >= 0; }), v.id + ": alle keuzes staan letterlijk in de zin");
   }
   if (v.vaardigheid === "gr03") eis(v.soort === "drie" && keuzes.slice().sort().join() === "dat,die,wat" && (v.vraag.match(/___/g) || []).length === 1, v.id + ": die, dat of wat met een gat");
