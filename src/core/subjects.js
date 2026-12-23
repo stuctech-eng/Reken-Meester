@@ -29,6 +29,7 @@ import { WOORDENSCHAT_SKILLS, WOORDENSCHAT_ORDER, LADER_WOORDENSCHAT } from "./t
 import { PUZZEL_SKILLS, PUZZEL_ORDER, LADER_PUZZELS } from "./taal/vaardigheden-puzzels.js";
 import { SCHRIJF_SKILLS, SCHRIJF_ORDER, LADER_SCHRIJVEN } from "./taal/vaardigheden-schrijven.js";
 import { GRAMMATICA_SKILLS, GRAMMATICA_ORDER, LADER_GRAMMATICA } from "./taal/vaardigheden-grammatica.js";
+import { WOORDSPELLING_SKILLS, WOORDSPELLING_ORDER, LADER_WOORDSPELLING } from "./taal/vaardigheden-woordspelling.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -388,6 +389,21 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT8): de modus Woordspelling, op de kennis-motor (kennis/laden.js, bron "woordspelling-nl")
+SUBJECTS.push({
+  id: "nl_woordspelling",
+  label: "Woordspelling",
+  icon: "ij",
+  color: "#1e40af",
+  lightColor: "#eff6ff",
+  description: "Ei of ij, au of ou, de tussen-n en hoofdletters",
+  available: true,
+  levels: 2,
+  group: "taal",
+  lader: LADER_WOORDSPELLING,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -429,6 +445,7 @@ SUBJECT_SKILLS.nl_woordenschat = { skills: WOORDENSCHAT_SKILLS, order: WOORDENSC
 SUBJECT_SKILLS.nl_puzzels = { skills: PUZZEL_SKILLS, order: PUZZEL_ORDER };
 SUBJECT_SKILLS.nl_schrijven = { skills: SCHRIJF_SKILLS, order: SCHRIJF_ORDER };
 SUBJECT_SKILLS.nl_grammatica = { skills: GRAMMATICA_SKILLS, order: GRAMMATICA_ORDER };
+SUBJECT_SKILLS.nl_woordspelling = { skills: WOORDSPELLING_SKILLS, order: WOORDSPELLING_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {
