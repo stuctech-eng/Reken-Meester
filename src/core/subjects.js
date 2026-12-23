@@ -26,6 +26,7 @@ import { GESCH_NL_SKILLS, GESCH_NL_ORDER, LADER_GESCHIEDENIS_NL } from "./kennis
 import { SPELLING_SKILLS, SPELLING_ORDER, LADER_SPELLING } from "./taal/vaardigheden-spelling.js";
 import { STIJL_SKILLS, STIJL_ORDER, LADER_STIJL } from "./taal/vaardigheden-stijl.js";
 import { WOORDENSCHAT_SKILLS, WOORDENSCHAT_ORDER, LADER_WOORDENSCHAT } from "./taal/vaardigheden-woordenschat.js";
+import { PUZZEL_SKILLS, PUZZEL_ORDER, LADER_PUZZELS } from "./taal/vaardigheden-puzzels.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -338,6 +339,21 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT5): de modus Woordpuzzels, op de kennis-motor (kennis/laden.js, bron "puzzels-nl")
+SUBJECTS.push({
+  id: "nl_puzzels",
+  label: "Woordpuzzels",
+  icon: "\u25a6",
+  color: "#4c1d95",
+  lightColor: "#f5f3ff",
+  description: "Husselwoorden, uitdrukkingen afmaken en kruiswoord",
+  available: true,
+  levels: 3,
+  group: "taal",
+  lader: LADER_PUZZELS,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -376,6 +392,7 @@ SUBJECT_SKILLS.gs_nederland = { skills: GESCH_NL_SKILLS, order: GESCH_NL_ORDER }
 SUBJECT_SKILLS.nl_spelling = { skills: SPELLING_SKILLS, order: SPELLING_ORDER };
 SUBJECT_SKILLS.nl_stijl = { skills: STIJL_SKILLS, order: STIJL_ORDER };
 SUBJECT_SKILLS.nl_woordenschat = { skills: WOORDENSCHAT_SKILLS, order: WOORDENSCHAT_ORDER };
+SUBJECT_SKILLS.nl_puzzels = { skills: PUZZEL_SKILLS, order: PUZZEL_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

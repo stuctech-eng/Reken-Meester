@@ -13,6 +13,8 @@ var BRONBESTAND = {
   "stijl-nl": function() { return import("../taal/stijl.js"); },
   // Nederlandse taal, Woordenschat (NT4)
   "woordenschat-nl": function() { return import("../taal/woordenschat.js"); },
+  // Nederlandse taal, Woordpuzzels (NT5)
+  "puzzels-nl": function() { return import("../taal/puzzels.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};
