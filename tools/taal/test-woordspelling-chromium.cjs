@@ -4,12 +4,12 @@
 // Gebruik: NODE_PATH=$(npm root -g) node tools/taal/test-woordspelling-chromium.cjs <url build> [map voor schermafbeeldingen]
 // Controles:
 //   - Home, groep Nederlandse taal: Woordspelling naast de andere taalmodi;
-//   - het modusscherm: de vier vaardigheden, de kopjes Basis en Gevorderd, de schakelaar Kiezen | Typen; het laadt alleen de
+//   - het modusscherm: de zes vaardigheden, de kopjes Basis en Gevorderd, de schakelaar Kiezen | Typen; het laadt alleen de
 //     gegevens van de woordspelling (en de kennis-motor);
 //   - per vaardigheid (390 x 844, Kiezen): alle vragen goed ("Goed zo"), twee keuzes in beeld; een fout antwoord: "Antwoord: ..." in
 //     tekst, de uitleg met "Bron:" en zonder Canon, "Volgende vraag" in beeld; geen kladblok;
 //   - op Typen: ei of ij, au of ou en tussen-n getypt (hoofdletters tellen niet mee; de foute spelling is fout zonder "bijna goed"),
-//     Hoofdletters blijft kiezen;
+//     hoofdletters, apostrof en trema blijven kiezen;
 //   - op 320 x 568 en 428 x 926: 6 vragen goed, de keuzes in beeld; geen fout van de pagina.
 
 var playwright = require("playwright");
@@ -17,7 +17,7 @@ var path = require("path");
 var URL = process.argv[2], MAP = process.argv[3];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }
-var LIJST = [["Ei of ij", "ws01"], ["Au of ou", "ws02"], ["Tussen-n", "ws03"], ["Hoofdletters", "ws04"]];
+var LIJST = [["Ei of ij", "ws01"], ["Au of ou", "ws02"], ["Tussen-n", "ws03"], ["Hoofdletters", "ws04"], ["Apostrof", "ws05"], ["Trema", "ws06"]];
 
 (async function() {
   var root = path.resolve(__dirname, "..", "..");
@@ -86,7 +86,7 @@ var LIJST = [["Ei of ij", "ws01"], ["Au of ou", "ws02"], ["Tussen-n", "ws03"], [
   var m = await nieuw(390, 844);
   await modus(m);
   var tekst = await m.evaluate(function() { return document.body.innerText; });
-  eis(LIJST.every(function(v) { return tekst.indexOf(v[0]) >= 0; }), "modusscherm: de vier vaardigheden");
+  eis(LIJST.every(function(v) { return tekst.indexOf(v[0]) >= 0; }), "modusscherm: de zes vaardigheden");
   eis(/Basis/i.test(tekst) && /Gevorderd/i.test(tekst) && !/Meesterschap/i.test(tekst), "modusscherm: de kopjes Basis en Gevorderd");
   eis((await m.locator("[role=radiogroup][aria-label='Antwoord geven'] [role=radio]").count()) === 2, "modusscherm: de schakelaar Kiezen | Typen");
   eis(m.stukken.indexOf("woordspelling") >= 0 && m.stukken.every(function(k) { return k === "woordspelling" || k === "motor"; }), "modusscherm: alleen de gegevens van de woordspelling geladen (" + m.stukken.join(", ") + ")");
@@ -121,17 +121,17 @@ var LIJST = [["Ei of ij", "ws01"], ["Au of ou", "ws02"], ["Tussen-n", "ws03"], [
     await p.close();
   }
 
-  // 3 op Typen: ws01 tot en met ws03 getypt, Hoofdletters blijft kiezen
+  // 3 op Typen: ws01 tot en met ws03 getypt, hoofdletters, apostrof en trema blijven kiezen
   var t = await nieuw(390, 844);
   await modus(t);
   await t.getByRole("radio", { name: "Typen" }).click(); await t.waitForTimeout(300);
-  eis((await t.getByText(/Hoofdletters blijft kiezen/).count()) > 0, "Typen: de uitleg onder de schakelaar");
+  eis((await t.getByText(/apostrof en trema blijven kiezen/).count()) > 0, "Typen: de uitleg onder de schakelaar");
   for (var ki = 0; ki < LIJST.length; ki++) {
     await modus(t);
     await t.getByText(LIJST[ki][0], { exact: true }).last().click(); await t.waitForTimeout(1500);
     var r3 = await beantwoord(t, true);
     if (ki < 3) eis(r3.typen && r3.goed, LIJST[ki][0] + " op Typen: getypt en goed, in hoofdletters (" + r3.tekst + ")");
-    else eis(!r3.typen && r3.goed, "Hoofdletters op Typen: blijft kiezen (" + r3.tekst + ")");
+    else eis(!r3.typen && r3.goed, LIJST[ki][0] + " op Typen: blijft kiezen (" + r3.tekst + ")");
     if (MAP) await t.screenshot({ path: MAP + "/woordspelling-typen-" + LIJST[ki][1] + ".png" });
     if (ki === 0) {
       var r4 = await beantwoord(t, false), f4 = r4.fout || {};

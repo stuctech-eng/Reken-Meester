@@ -7,6 +7,8 @@
 //   - ws01/ws02: het gat met ei/ij of au/ou geeft het antwoord terug, met de andere spelling de afleider; ws03: het gat en de delen;
 //     ws01 tot en met ws03: de goede vorm staat in de OpenTaal-woordenlijst, de foute niet; typen met het woord, niet verplicht;
 //   - ws04: de twee zinnen verschillen alleen in de hoofdletter van een woord, dat in de vraag staat; geen typen;
+//   - ws05/ws06 (apostrof, trema): geen typen; goede vorm in OpenTaal, foute niet; het verschil is alleen de apostrof, het trema of
+//     het koppelteken;
 //   - de motor met alles op akkoord (sleutels nl:ws-, bronregel, typ-items, inputResolve), de modus in subjects.js, de schakelaar;
 //   - mutanten.
 
@@ -47,6 +49,7 @@ function controleer(bron) {
     if (!a.tekst || !a.reden || a.tekst === v.antwoord) f.push(w + ": afleider");
     if (!v.uitleg || v.uitleg.length < 20) f.push(w + ": uitleg");
     if (!v.bronnen || !v.bronnen.length || v.bronnen.some(function(b) { return !b.naam || !/^https:\/\//.test(b.url) || !b.passage || !b.geraadpleegd; })) f.push(w + ": bronnen");
+    if (v.vaardigheid === "ws05" || v.vaardigheid === "ws06") return;
     if (v.vaardigheid === "ws04") {
       if (v.typen) f.push(w + ": ws04 zonder typen");
       var x = v.antwoord.split(" "), y = a.tekst.split(" ");
@@ -74,6 +77,15 @@ function controleer(bron) {
       else if (v.antwoord.slice(-t[3].length) !== t[3] || a.tekst.slice(-t[3].length) !== t[3]) f.push(w + ": ws03 het tweede deel klopt");
       if (!/n$/.test(v.antwoord.slice(0, -(t ? t[3].length : 0))) === !/n$/.test(a.tekst.slice(0, -(t ? t[3].length : 0)))) f.push(w + ": ws03 verschil is de tussen-n");
     } else f.push(w + ": vaardigheid");
+  });
+  bron.vragen.forEach(function(v) {
+    var w = v.id, a = v.afleiders && v.afleiders[0];
+    if (v.vaardigheid !== "ws05" && v.vaardigheid !== "ws06") return;
+    if (v.typen || v.alleenTypen) f.push(w + ": apostrof en trema zonder typen");
+    if (!a || (OT && (!OT.has(v.antwoord) || OT.has(a.tekst)))) f.push(w + ": goede vorm in OpenTaal, foute niet");
+    if (v.vaardigheid === "ws05" && !/^Hoe schrijf je het meervoud van \S+\?$/.test(v.vraag)) f.push(w + ": ws05 vraag");
+    if (v.vaardigheid === "ws05" && a && a.tekst.replace("'", "") !== v.antwoord.replace("'", "")) f.push(w + ": ws05 verschil is alleen de apostrof");
+    if (v.vaardigheid === "ws06" && (!/^Welke schrijfwijze is goed\? .*___/.test(v.vraag) || (a && a.tekst.normalize("NFD").replace(/[\u0300-\u036f-]/g, "") !== v.antwoord.normalize("NFD").replace(/[\u0300-\u036f-]/g, "")))) f.push(w + ": ws06 vraag met gat, verschil is alleen trema of koppelteken");
   });
   return f;
 }
@@ -109,9 +121,9 @@ DEFS.forEach(function(d) {
 eis(Object.keys(gezien).length === F.vragen.length, "elke vraag komt voor");
 var sub = SUB.getSubject("nl_woordspelling");
 eis(sub.id === "nl_woordspelling" && sub.group === "taal" && sub.geenKladblok === true && !sub.schrijfblok && sub.lader === VW.LADER_WOORDSPELLING && sub.levels === 2, "subjects.js: modus in de groep taal");
-eis(SUB.getSkillList("nl_woordspelling").map(function(s) { return s.niveau; }).join() === "B,B,G,G", "niveaus B, B, G, G");
+eis(SUB.getSkillList("nl_woordspelling").map(function(s) { return s.niveau; }).join() === "B,B,G,G,G,G", "niveaus B, B, G, G, G, G");
 eis(SUB.getSkillList("nl_woordspelling").filter(function(s) { return s.typenNaam; }).map(function(s) { return s.id; }).join() === "ws01,ws02,ws03", "schakelaar bij ws01 tot en met ws03");
-eis(IR.typingAvailableFor("nl_woordspelling") === true && /Hoofdletters blijft kiezen/.test(AC.typeHint("nl_woordspelling")), "schakelaar Kiezen | Typen met eigen uitleg");
+eis(IR.typingAvailableFor("nl_woordspelling") === true && /apostrof en trema blijven kiezen/.test(AC.typeHint("nl_woordspelling")), "schakelaar Kiezen | Typen met eigen uitleg");
 eis(typeof (await VW.LADER_WOORDSPELLING.laad()).maak === "function", "de echte bron laadt");
 
 function mutant(naam, wijzig) { var k = JSON.parse(JSON.stringify(S)); wijzig(k); eis(controleer(k).length > 0, "mutant gevangen: " + naam); }
@@ -121,6 +133,9 @@ mutant("au/ou gat weg", function(k) { var v = eerste(k, "ws02"); v.vraag = v.vra
 mutant("tussen-n zonder verschil", function(k) { var v = eerste(k, "ws03"); v.afleiders[0].tekst = v.antwoord.replace("n", "m"); });
 mutant("hoofdletter in twee woorden", function(k) { var v = eerste(k, "ws04"); v.afleiders[0].tekst = v.afleiders[0].tekst.replace("Mijn", "mijn"); });
 mutant("typen bij hoofdletters", function(k) { eerste(k, "ws04").typen = ["x"]; });
+mutant("typen bij apostrof", function(k) { eerste(k, "ws05").typen = ["x"]; });
+mutant("apostrof omgedraaid", function(k) { var v = eerste(k, "ws05"); var t = v.antwoord; v.antwoord = v.afleiders[0].tekst; v.afleiders[0].tekst = t; });
+mutant("trema met ander woord", function(k) { eerste(k, "ws06").afleiders[0].tekst = "ruinen"; });
 mutant("bron zonder passage", function(k) { delete k.vragen[2].bronnen[0].passage; });
 mutant("akkoord zonder controle", function(k) { k.vragen[1].status = "akkoord"; delete k.vragen[1].controle; });
 mutant("twee afleiders", function(k) { k.vragen[0].afleiders.push({ tekst: "x", reden: "y" }); });

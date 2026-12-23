@@ -488,7 +488,7 @@ var TYPE_HINT = {
   nl_puzzels:        "Bij Husselwoord en Maak af typ je het woord zelf met het toetsenbord; hoofdletters tellen niet mee. Kruiswoord is altijd typen.",
   nl_stijl:          "Bij Welk woord kan weg? typ je het overbodige woord met het toetsenbord; hoofdletters tellen niet mee. De andere vaardigheden blijven kiezen.",
   nl_spreekwoorden:  "Bij Maak het af typ je het ontbrekende woord met het toetsenbord; hoofdletters tellen niet mee. De andere vaardigheden blijven kiezen.",
-  nl_woordspelling:  "Bij ei of ij, au of ou en de tussen-n typ je het woord zelf met het toetsenbord; hoofdletters tellen niet mee. Hoofdletters blijft kiezen.",
+  nl_woordspelling:  "Bij ei of ij, au of ou en de tussen-n typ je het woord zelf met het toetsenbord; hoofdletters tellen niet mee. Hoofdletters, apostrof en trema blijven kiezen.",
   nl_spelling:       "Je typt de werkwoordsvorm met het toetsenbord. Hoofdletters en spaties aan het begin en eind tellen niet mee; d, t of dt moet precies goed zijn.",
   geld:              "Je typt het bedrag met het cijferblok; met , typ je de centen. Munten, schatten en fout spotten blijven kiezen.",
   procenten:         "Je typt het antwoord met het cijferblok: procenten, getallen, bedragen, maten, het deel van een geheel (breukvak) en een verhouding (twee vakjes). Vergelijken, schatten en fout spotten blijven kiezen.",

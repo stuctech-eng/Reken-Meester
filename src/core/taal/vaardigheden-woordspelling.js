@@ -1,10 +1,11 @@
 // De vaardigheden van de modus Woordspelling (nl_woordspelling), groep Nederlandse taal (plan NT1 par. 2 en 12, fase NT8): ei of ij,
-// au of ou, de tussen-n en hoofdletters. De vragen maakt de kennis-motor (kennis/motor.js) uit de gegevens (woordspelling.js);
+// au of ou, de tussen-n en hoofdletters; in fase NT12 de apostrof en het trema. De vragen maakt de kennis-motor (kennis/motor.js) uit de gegevens (woordspelling.js);
 // beide laden pas bij het openen van de modus (kennis/laden.js, bron "woordspelling-nl").
 // NO BACKTICKS / TEMPLATE LITERALS anywhere in this file.
 //
-// Niveaus: ws01 en ws02 Basis, ws03 en ws04 Gevorderd. ws01 tot en met ws03 kunnen gekozen of getypt worden (schakelaar
-// Kiezen | Typen, typenNaam); ws04 (hoofdletters) blijft kiezen, omdat typen hoofdletters niet meetelt.
+// Niveaus: ws01 en ws02 Basis, ws03 tot en met ws06 Gevorderd. ws01 tot en met ws03 kunnen gekozen of getypt worden (schakelaar
+// Kiezen | Typen, typenNaam); ws04 tot en met ws06 (hoofdletters, apostrof, trema) blijven kiezen, omdat het nakijken van typen
+// hoofdletters, apostrof en trema niet meetelt.
 
 import { createSkills } from "../skills/flow.js";
 import { kennis, maakLader } from "../kennis/laden.js";
@@ -18,6 +19,8 @@ var DEFS = [
   { id: "ws02", typen: true, label: "Au of ou", desc: "Koud of kaud, auto of outo", minCorrect: 8, onderdelen: VRAGEN },
   { id: "ws03", niveau: "G", typen: true, label: "Tussen-n", desc: "Pannenkoek of pannekoek, groenteboer of groentenboer", minCorrect: 8, onderdelen: VRAGEN },
   { id: "ws04", niveau: "G", label: "Hoofdletters", desc: "Talen, feestdagen, maanden, windrichtingen en functies", minCorrect: 8, onderdelen: VRAGEN },
+  { id: "ws05", niveau: "G", label: "Apostrof", desc: "Oma's of omas, caf\u00e9s of caf\u00e9's", minCorrect: 8, onderdelen: VRAGEN },
+  { id: "ws06", niveau: "G", label: "Trema", desc: "Ru\u00efne, idee\u00ebn en zee-egel", minCorrect: 8, onderdelen: VRAGEN },
 ];
 
 var HULP = {
@@ -44,6 +47,18 @@ var HULP = {
     tip: "Namen van talen, landen en feestdagen krijgen een hoofdletter, ook Frans en Franse. Dagen, maanden, seizoenen, windrichtingen en functies schrijf je klein.",
     uitleg: "Een eigennaam krijgt een hoofdletter, een gewoon woord niet. Dagen en maanden tellen als gewone woorden. Een bijvoeglijk naamwoord van een land (Frans, Belgisch) houdt de hoofdletter.",
     voorbeeld: "Nederlands, Franse kaas, Pasen\nmaandag, januari, zomer, het noorden, de minister",
+  },
+  ws05: {
+    strategy: "Lees de klinker hardop",
+    tip: "Eindigt het woord op een lange klinker met een letter (a, e, i, o, u of y)? Dan apostrof voor de s: oma's, auto's. Anders gewoon s: trams, caf\u00e9s.",
+    uitleg: "De apostrof zorgt dat je de laatste klinker lang blijft lezen. Zonder apostrof lees je autos met een korte o. Na een medeklinker of na een \u00e9 komt geen apostrof.",
+    voorbeeld: "oma's, taxi's, baby's\ntrams, caf\u00e9s",
+  },
+  ws06: {
+    strategy: "Waar begint een nieuwe klank?",
+    tip: "Botsen twee klinkers die je apart uitspreekt? Dan komt er een trema op de eerste letter van de nieuwe lettergreep: ru\u00efne, idee\u00ebn. Bij een samenstelling een koppelteken: zee-egel.",
+    uitleg: "Het trema laat zien dat je de klinkers niet samen als een klank leest. In een samenstelling van twee woorden gebruik je geen trema maar een koppelteken.",
+    voorbeeld: "ru\u00efne, na\u00efef, po\u00ebzie\nzee-egel, auto-ongeluk",
   },
 };
 
