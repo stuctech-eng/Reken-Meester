@@ -28,6 +28,7 @@ import { STIJL_SKILLS, STIJL_ORDER, LADER_STIJL } from "./taal/vaardigheden-stij
 import { WOORDENSCHAT_SKILLS, WOORDENSCHAT_ORDER, LADER_WOORDENSCHAT } from "./taal/vaardigheden-woordenschat.js";
 import { PUZZEL_SKILLS, PUZZEL_ORDER, LADER_PUZZELS } from "./taal/vaardigheden-puzzels.js";
 import { SCHRIJF_SKILLS, SCHRIJF_ORDER, LADER_SCHRIJVEN } from "./taal/vaardigheden-schrijven.js";
+import { GRAMMATICA_SKILLS, GRAMMATICA_ORDER, LADER_GRAMMATICA } from "./taal/vaardigheden-grammatica.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -372,6 +373,21 @@ SUBJECTS.push({
   schrijfblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT7): de modus Grammatica, op de kennis-motor (kennis/laden.js, bron "grammatica-nl")
+SUBJECTS.push({
+  id: "nl_grammatica",
+  label: "Grammatica",
+  icon: "\u00a7",
+  color: "#065f46",
+  lightColor: "#ecfdf5",
+  description: "Persoonsvorm en onderwerp, die of dat, hun of hen, dan of als",
+  available: true,
+  levels: 2,
+  group: "taal",
+  lader: LADER_GRAMMATICA,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -412,6 +428,7 @@ SUBJECT_SKILLS.nl_stijl = { skills: STIJL_SKILLS, order: STIJL_ORDER };
 SUBJECT_SKILLS.nl_woordenschat = { skills: WOORDENSCHAT_SKILLS, order: WOORDENSCHAT_ORDER };
 SUBJECT_SKILLS.nl_puzzels = { skills: PUZZEL_SKILLS, order: PUZZEL_ORDER };
 SUBJECT_SKILLS.nl_schrijven = { skills: SCHRIJF_SKILLS, order: SCHRIJF_ORDER };
+SUBJECT_SKILLS.nl_grammatica = { skills: GRAMMATICA_SKILLS, order: GRAMMATICA_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

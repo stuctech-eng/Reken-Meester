@@ -17,6 +17,8 @@ var BRONBESTAND = {
   "puzzels-nl": function() { return import("../taal/puzzels.js"); },
   // Nederlandse taal, Schrijven (NT6)
   "schrijven-nl": function() { return import("../taal/schrijven.js"); },
+  // Nederlandse taal, Grammatica (NT7)
+  "grammatica-nl": function() { return import("../taal/grammatica.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};
