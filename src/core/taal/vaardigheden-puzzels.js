@@ -16,7 +16,7 @@ var VRAGEN = [{ soort: "vragen" }];
 var DEFS = [
   { id: "wp01", typen: true, label: "Husselwoord", desc: "De letters staan door elkaar; de betekenis is de hint", minCorrect: 12, onderdelen: VRAGEN },
   { id: "wp02", niveau: "G", typen: true, label: "Maak af", desc: "Welk woord ontbreekt in de uitdrukking?", minCorrect: 10, onderdelen: VRAGEN },
-  { id: "wp03", niveau: "M", label: "Kruiswoord", desc: "Het ouderwetse woord met het aantal letters", minCorrect: 10, onderdelen: VRAGEN },
+  { id: "wp03", niveau: "M", label: "Kruiswoord", desc: "Het ouderwetse woord, met het aantal letters en de eerste en laatste letter", minCorrect: 10, onderdelen: VRAGEN },
 ];
 
 var HULP = {
@@ -24,7 +24,7 @@ var HULP = {
     strategy: "Eerst de hint",
     tip: "Lees eerst de hint en bedenk welk woord je kent met die betekenis. Kijk dan of de letters kloppen: tel bijvoorbeeld de dubbele letters.",
     uitleg: "Een husselwoord bevat precies de letters van het woord, in een andere volgorde. De woorden komen uit Woordenschat, dus je hebt ze daar al geleerd.",
-    voorbeeld: "R N K E U E I, hint: rustig wandelen: kuieren",
+    voorbeeld: "RNKEUEI, hint: rustig wandelen: kuieren",
   },
   wp02: {
     strategy: "Zeg de uitdrukking hardop",
@@ -34,9 +34,9 @@ var HULP = {
   },
   wp03: {
     strategy: "Tel de letters",
-    tip: "Het gevraagde woord is ouderwets en heeft precies het aantal letters tussen haakjes. Het gewone woord past daarom meestal niet.",
+    tip: "Het gevraagde woord is ouderwets, heeft precies het genoemde aantal letters en begint en eindigt met de gegeven letters. Het gewone woord uit de omschrijving telt niet.",
     uitleg: "Zoals in een kruiswoordpuzzel: een omschrijving en het aantal letters. De woorden komen uit Woordenschat (Ander woord).",
-    voorbeeld: "ouderwets woord voor feest (4 letters): fuif\nouderwets woord voor foto (6 letters): kiekje",
+    voorbeeld: "feest, 4 letters, begint met f en eindigt op f: fuif\nfoto, 6 letters, begint met k en eindigt op e: kiekje",
   },
 };
 

@@ -61,7 +61,7 @@ function controleer(bron, bank) {
       var bet = klein(it.betekenis.replace(/\.$/, ""));
       if (v.antwoord !== it.lemma) f.push(w + ": wp01 antwoord");
       if (letters(v.hussel) !== letters(it.lemma) || v.hussel === it.lemma) f.push(w + ": wp01 hussel klopt niet");
-      if (v.vraag !== "Husselwoord: " + v.hussel.toUpperCase().split("").join(" ") + ". Hint: " + bet + ".") f.push(w + ": wp01 vraag");
+      if (v.vraag !== "Husselwoord: " + v.hussel.toUpperCase() + ". Hint: " + bet + ".") f.push(w + ": wp01 vraag");
       v.afleiders.forEach(function(a) { if (letters(a.tekst) === letters(v.hussel)) f.push(w + ": wp01 afleider met dezelfde letters"); });
       if (v.alleenTypen) f.push(w + ": wp01 niet verplicht typen");
     } else if (v.vaardigheid === "wp02") {
@@ -73,9 +73,10 @@ function controleer(bron, bank) {
     } else if (v.vaardigheid === "wp03") {
       var syn = it.synoniemen && it.synoniemen[0] && it.synoniemen[0].woord;
       if (v.antwoord !== it.lemma || !syn) f.push(w + ": wp03 woord en synoniem");
-      if (v.vraag !== "Kruiswoord: ouderwets woord voor " + syn + " (" + it.lemma.length + " letters).") f.push(w + ": wp03 vraag");
+      if (v.vraag !== "Kruiswoord: ouderwets woord voor " + syn + ", " + it.lemma.length + " letters, begint met " + it.lemma.charAt(0) + " en eindigt op " + it.lemma.slice(-1) + ".") f.push(w + ": wp03 vraag met letters");
       if (v.alleenTypen !== true) f.push(w + ": wp03 altijd typen");
-      (v.typen || []).forEach(function(t) { if (t.length !== it.lemma.length) f.push(w + ": wp03 goed antwoord " + t + " met ander aantal letters"); });
+      (v.typen || []).forEach(function(t) { if (t.length !== it.lemma.length || t.charAt(0) !== it.lemma.charAt(0) || t.slice(-1) !== it.lemma.slice(-1)) f.push(w + ": wp03 goed antwoord " + t + " past niet in het patroon"); });
+      if (syn && v.typen.indexOf(syn) >= 0) f.push(w + ": wp03 het gewone woord uit de vraag telt als goed");
     } else f.push(w + ": vaardigheid");
   });
   return f;
@@ -120,7 +121,8 @@ function mutant(naam, wijzig) {
 function eerste(k, vd) { return k.vragen.filter(function(x) { return x.vaardigheid === vd; })[0]; }
 mutant("hussel met een letter te veel", function(k) { var v = eerste(k, "wp01"); v.hussel = v.hussel + "e"; });
 mutant("wp02 verkeerd woord in het gat", function(k) { eerste(k, "wp02").antwoord = "hoofd"; eerste(k, "wp02").typen = ["hoofd"]; });
-mutant("wp03 verkeerd aantal letters", function(k) { var v = eerste(k, "wp03"); v.vraag = v.vraag.replace(/\(\d+ letters\)/, "(9 letters)"); });
+mutant("wp03 verkeerd aantal letters", function(k) { var v = eerste(k, "wp03"); v.vraag = v.vraag.replace(/, \d+ letters,/, ", 9 letters,"); });
+mutant("wp03 goed antwoord buiten het patroon", function(k) { eerste(k, "wp03").typen.push("jool"); });
 mutant("wp03 goed antwoord met ander aantal letters", function(k) { eerste(k, "wp03").typen.push("feestje"); });
 mutant("taalbank-item niet akkoord", function(k, b) { b.woorden.forEach(function(w) { w.status = "concept"; }); });
 mutant("andere bron dan de taalbank", function(k) { k.vragen[0].bronnen = [{ naam: "x", url: "https://x.nl", geraadpleegd: "2026-12-23", passage: "x" }]; });
