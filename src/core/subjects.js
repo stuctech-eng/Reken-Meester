@@ -27,6 +27,7 @@ import { SPELLING_SKILLS, SPELLING_ORDER, LADER_SPELLING } from "./taal/vaardigh
 import { STIJL_SKILLS, STIJL_ORDER, LADER_STIJL } from "./taal/vaardigheden-stijl.js";
 import { WOORDENSCHAT_SKILLS, WOORDENSCHAT_ORDER, LADER_WOORDENSCHAT } from "./taal/vaardigheden-woordenschat.js";
 import { PUZZEL_SKILLS, PUZZEL_ORDER, LADER_PUZZELS } from "./taal/vaardigheden-puzzels.js";
+import { SCHRIJF_SKILLS, SCHRIJF_ORDER, LADER_SCHRIJVEN } from "./taal/vaardigheden-schrijven.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -354,6 +355,23 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT6): de modus Schrijven, op de kennis-motor (kennis/laden.js, bron "schrijven-nl"), met het
+// schrijfblok (PracticeScreen, Schrijfblok.jsx) in plaats van het kladblok
+SUBJECTS.push({
+  id: "nl_schrijven",
+  label: "Schrijven",
+  icon: "\u270d\ufe0f",
+  color: "#9d174d",
+  lightColor: "#fdf2f8",
+  description: "Aanhef, slotgroet, u of je, en een schrijfblok om zelf te schrijven",
+  available: true,
+  levels: 2,
+  group: "taal",
+  lader: LADER_SCHRIJVEN,
+  geenKladblok: true,
+  schrijfblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -393,6 +411,7 @@ SUBJECT_SKILLS.nl_spelling = { skills: SPELLING_SKILLS, order: SPELLING_ORDER };
 SUBJECT_SKILLS.nl_stijl = { skills: STIJL_SKILLS, order: STIJL_ORDER };
 SUBJECT_SKILLS.nl_woordenschat = { skills: WOORDENSCHAT_SKILLS, order: WOORDENSCHAT_ORDER };
 SUBJECT_SKILLS.nl_puzzels = { skills: PUZZEL_SKILLS, order: PUZZEL_ORDER };
+SUBJECT_SKILLS.nl_schrijven = { skills: SCHRIJF_SKILLS, order: SCHRIJF_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

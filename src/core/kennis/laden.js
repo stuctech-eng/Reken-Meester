@@ -15,6 +15,8 @@ var BRONBESTAND = {
   "woordenschat-nl": function() { return import("../taal/woordenschat.js"); },
   // Nederlandse taal, Woordpuzzels (NT5)
   "puzzels-nl": function() { return import("../taal/puzzels.js"); },
+  // Nederlandse taal, Schrijven (NT6)
+  "schrijven-nl": function() { return import("../taal/schrijven.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};
