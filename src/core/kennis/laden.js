@@ -20,6 +20,7 @@ var BRONBESTAND = {
   // Nederlandse taal, Grammatica (NT7)
   "grammatica-nl": function() { return import("../taal/grammatica.js"); },
   "woordspelling-nl": function() { return import("../taal/woordspelling.js"); },
+  "spreekwoorden-nl": function() { return import("../taal/spreekwoorden.js"); },
 };
 
 var BEZIG = {}, MOTOR = {};

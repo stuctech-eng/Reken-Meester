@@ -30,6 +30,7 @@ import { PUZZEL_SKILLS, PUZZEL_ORDER, LADER_PUZZELS } from "./taal/vaardigheden-
 import { SCHRIJF_SKILLS, SCHRIJF_ORDER, LADER_SCHRIJVEN } from "./taal/vaardigheden-schrijven.js";
 import { GRAMMATICA_SKILLS, GRAMMATICA_ORDER, LADER_GRAMMATICA } from "./taal/vaardigheden-grammatica.js";
 import { WOORDSPELLING_SKILLS, WOORDSPELLING_ORDER, LADER_WOORDSPELLING } from "./taal/vaardigheden-woordspelling.js";
+import { SPREEKWOORDEN_SKILLS, SPREEKWOORDEN_ORDER, LADER_SPREEKWOORDEN } from "./taal/vaardigheden-spreekwoorden.js";
 
 // group: de hoofdgroep op Home ("rekenen", "wiskunde", "topografie", "kennis" of "taal"). sub: het tussenkopje binnen Rekenen
 // ("basis", "getallen", "praktisch"); alleen voor de weergave op Home, niet voor opslag of voortgang.
@@ -404,6 +405,21 @@ SUBJECTS.push({
   geenKladblok: true,
 });
 
+// Nederlandse taal (plan NT1, fase NT9): de modus Spreekwoorden, op de kennis-motor (kennis/laden.js, bron "spreekwoorden-nl")
+SUBJECTS.push({
+  id: "nl_spreekwoorden",
+  label: "Spreekwoorden",
+  icon: "\u00bb",
+  color: "#92400e",
+  lightColor: "#fffbeb",
+  description: "Wat betekent het, maak het af, en welk spreekwoord past?",
+  available: true,
+  levels: 2,
+  group: "taal",
+  lader: LADER_SPREEKWOORDEN,
+  geenKladblok: true,
+});
+
 export function getSubject(id) {
   return SUBJECTS.find(function(s) { return s.id === id; }) || SUBJECTS[0];
 }
@@ -446,6 +462,7 @@ SUBJECT_SKILLS.nl_puzzels = { skills: PUZZEL_SKILLS, order: PUZZEL_ORDER };
 SUBJECT_SKILLS.nl_schrijven = { skills: SCHRIJF_SKILLS, order: SCHRIJF_ORDER };
 SUBJECT_SKILLS.nl_grammatica = { skills: GRAMMATICA_SKILLS, order: GRAMMATICA_ORDER };
 SUBJECT_SKILLS.nl_woordspelling = { skills: WOORDSPELLING_SKILLS, order: WOORDSPELLING_ORDER };
+SUBJECT_SKILLS.nl_spreekwoorden = { skills: SPREEKWOORDEN_SKILLS, order: SPREEKWOORDEN_ORDER };
 
 function getSubjectSkills(subjectId) {
   if (Object.prototype.hasOwnProperty.call(SUBJECT_SKILLS, subjectId)) {

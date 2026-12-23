@@ -27,7 +27,7 @@ var HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, 
 // Kennis & Geschiedenis (plan G1): uit src/core/kennis/ alleen de lader en de beschrijving van de vaardigheden in de standaardbundel
 var KENNIS_TOEGESTAAN = ["src/core/kennis/laden.js", "src/core/kennis/vaardigheden-geschiedenis.js"];
 // Nederlandse taal (plan NT1 par. 11): alleen de lader en de vaardigheden in de standaardbundel; motor, regels en werkwoorden laden later
-var TAAL_TOEGESTAAN = ["src/core/taal/laden.js", "src/core/taal/vaardigheden-spelling.js", "src/core/taal/vaardigheden-stijl.js", "src/core/taal/vaardigheden-woordenschat.js", "src/core/taal/vaardigheden-puzzels.js", "src/core/taal/vaardigheden-schrijven.js", "src/core/taal/vaardigheden-grammatica.js", "src/core/taal/vaardigheden-woordspelling.js"];
+var TAAL_TOEGESTAAN = ["src/core/taal/laden.js", "src/core/taal/vaardigheden-spelling.js", "src/core/taal/vaardigheden-stijl.js", "src/core/taal/vaardigheden-woordenschat.js", "src/core/taal/vaardigheden-puzzels.js", "src/core/taal/vaardigheden-schrijven.js", "src/core/taal/vaardigheden-grammatica.js", "src/core/taal/vaardigheden-woordspelling.js", "src/core/taal/vaardigheden-spreekwoorden.js"];
 var TOEGESTAAN = ["src/core/topo/beheersing.js", "src/core/topo/kaartdelen.js", "src/core/topo/laden.js", "src/core/topo/vaardigheden-nlbe.js", "src/core/topo/vaardigheden-europa.js", "src/core/topo/vaardigheden-vlaggen.js", "src/core/topo/zichtbaar.js"];
 var n = 0, fouten = [];
 function eis(ok, tekst) { n++; if (!ok) fouten.push(tekst); }

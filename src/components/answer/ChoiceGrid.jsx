@@ -14,6 +14,8 @@ import { vlagUri, VLAG_RAND } from "../vlagBeeld.js";
 // hoogstens CH_FONT_MIN of CH_SMALL_MIN. Past alles, dan blijft het 38 px (of 24 px bij
 // smallChoices en bij fout-spotters: vier hele sommen als keuze, isErrorSpotter). Gemeten vóór
 // het eerste beeld, opnieuw na het laden van de letters en bij een andere schermbreedte; chFont staat niet in de afhankelijkheden, dus het meten geeft geen lus.
+// Te hoog (alleen smallChoices en fout-spotters, chSmall): begint het blok in beeld maar loopt het onder het scherm door
+// (vier lange zinnen op een klein scherm), dan worden de vier knoppen samen kleiner tot het past, tot hoogstens CH_SMALL_MIN.
 //
 // Formule op één regel (formuleEenRegel, alleen Algebra, Algebra 2 en Functies): een formule-keuze (geen woord
 // van 2 of meer letters: "3x\u00b2 + 14x + 49", niet "x = \u22123 of x = 9") breekt niet af, als de
@@ -69,12 +71,19 @@ export default function ChoiceGrid({ vraag, size, feedback, selected, onChoice, 
       return false;
     }
     function tooWide() { return buttons().some(knopTeBreed); }
+    // Te hoog: het blok begint in beeld maar loopt onder het scherm door (alleen bij chSmall gebruikt)
+    function tooHigh() {
+      var r = grid.getBoundingClientRect();
+      return r.top >= 0 && r.top < window.innerHeight && r.bottom > window.innerHeight + 0.5;
+    }
     function fit() {
       if (!active || !grid.isConnected) return;
       if (!formuleEenRegel) {
         setAll(chBase);
         var f = chBase;
         while (f > chMin && tooWide()) { f -= 1; setAll(f); }
+        // Lange zinnen als keuze (chSmall): valt het blok onder het scherm, dan samen kleiner tot het past (Te hoog)
+        if (chSmall) { while (f > chMin && tooHigh()) { f -= 1; setAll(f); } }
         setChFont(f === chBase ? null : f);
         return;
       }
